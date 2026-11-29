@@ -1260,3 +1260,5 @@ textarea { min-height: 120px; resize: vertical; }
 .social-link { color: var(--steel); display: inline-flex; }
 .social-link:hover, .social-link:focus { color: var(--cyan); }
 .social-link svg { width: 26px; height: 26px; }
+
+.engineer-solo { max-width: 340px; margin: 1.5rem auto; }
