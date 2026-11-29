@@ -516,6 +516,19 @@ function openModal(config) {
   var modal = document.getElementById('modal');
   var sheet = modal.querySelector('.sheet');
   document.getElementById('modal-title').textContent = config.title;
+  var oldCard = sheet.querySelector('.modal-card');
+  if (oldCard) oldCard.remove();
+  modal.classList.remove('has-card');
+  if (config.image) {
+    var cardImg = document.createElement('img');
+    cardImg.className = 'modal-card';
+    cardImg.src = config.image.src;
+    cardImg.alt = config.image.alt || '';
+    cardImg.width = config.image.width;
+    cardImg.height = config.image.height;
+    sheet.insertBefore(cardImg, document.getElementById('modal-title'));
+    modal.classList.add('has-card');
+  }
   var body = document.getElementById('modal-body');
   body.textContent = '';
   (config.paragraphs || []).forEach(function (text) {
@@ -580,12 +593,15 @@ function markInvite() {
 function openInvite() {
   if (seenInvite()) return;
   var opened = openModal({
-    title: 'Start where every Shark starts — the free Sharked Up Assessment.',
+    title: 'Need more clients but hate prospecting?',
+    image: { src: 'assets/img/lead-engine-need-clients.jpg', alt: 'Lead Engine card — Need more clients but hate prospecting? We deliver 25 qualified prospects in 24 hours. No contracts.', width: 1170, height: 1161 },
     paragraphs: [
-      'A brief profile. Your individual report and market data assets come back free, with a deeper diagnostic of your strongest and weakest pillars.'
+      'The Street Sharkz Lead Engine delivers 25 qualified prospects in 24 hours. No contracts. Packs run $50, $100, and $150.',
+      'Start free with the Assessment, or go straight to the seller form.'
     ],
     actions: [
       { href: 'assessment.html', label: 'Take the Free Assessment', solid: true },
+      { href: 'seller.html', label: 'Seller Form' },
       { label: 'Stay Sharked Up' }
     ]
   });

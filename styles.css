@@ -1262,3 +1262,6 @@ textarea { min-height: 120px; resize: vertical; }
 .social-link svg { width: 26px; height: 26px; }
 
 .engineer-solo { max-width: 340px; margin: 1.5rem auto; }
+
+.modal-card { display: block; width: min(100%, 280px); height: auto; margin: 0 auto 1rem; border: 1px solid var(--line); }
+.modal.has-card .modal-crest { display: none; }
