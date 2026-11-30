@@ -712,6 +712,7 @@ function showErrors(box, items) {
    each, 0–6 a pillar, 0–30 total. A tie for the low pillar breaks
    toward the wish named in question 2. */
 var INSTRUMENT_PILLARS = ['Hydration', 'Nutrition', 'Fitness', 'Mind', 'Economics'];
+var INSTRUMENT_KEYS = ['hydration', 'nutrition', 'fitness', 'mind', 'economics'];
 var PILLAR_OF_Q = [-1, -1, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4];
 var INSTRUMENT_REF = [
   'The water plan — free Pup tier of the Peak Performance beta',
@@ -818,8 +819,13 @@ function initAssessment() {
       diagnostic.appendChild(el('p', null, 'Your strongest pillar is ' + INSTRUMENT_PILLARS[high] + ' at ' + scores[high] + '/6 — that is the deck the rest of the build stands on.'));
     }
     document.getElementById('map-ref').textContent = INSTRUMENT_REF[low];
+    var introBox = document.getElementById('report-introduce');
+    var introduceMe = !!(introBox && introBox.checked);
     var partner = document.getElementById('map-partner');
-    if (low === 1 || low === 2 || low === 3) {
+    if (introduceMe) {
+      partner.hidden = false;
+      partner.textContent = 'Introduction requested: yes — ' + INSTRUMENT_REF[low] + '.';
+    } else if (low === 1 || low === 2 || low === 3) {
       partner.hidden = false;
       partner.textContent = 'Introductions open with the founding class.';
     } else partner.hidden = true;
@@ -882,6 +888,8 @@ function initAssessment() {
       email: email,
       phone: phone,
       delivery: delivery ? delivery.value : 'Email',
+      introduce_me: introduceMe,
+      intro_category: INSTRUMENT_KEYS[low],
       answers: answers,
       scores: {
         hydration: scores[0],
