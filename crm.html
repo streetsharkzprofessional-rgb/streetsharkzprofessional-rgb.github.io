@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chummy CRM — Street Sharkz Professional</title>
+  <meta name="description" content="Chummy CRM — the Street Sharkz Professional call deck. Team sign-in.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#050b14">
+  <link rel="icon" href="assets/crm/ss-logo.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="assets/crm/crm.css">
+</head>
+<body>
+
+  <!-- ============ SIGN-IN ============ -->
+  <main id="signinView" class="signin">
+    <img class="signin-logo" src="assets/crm/ss-logo.jpg" alt="Street Sharkz Professional">
+    <h1 class="signin-title">Chummy <span>CRM</span></h1>
+    <p class="signin-sub">Street Sharkz Professional</p>
+    <p class="signin-note">Team sign-in. We email you a 6-digit code — no password to remember.</p>
+
+    <form id="emailForm" class="signin-form">
+      <label class="fld">Team email
+        <input type="email" id="signinEmail" autocomplete="email" required placeholder="you@streetsharkz.com">
+      </label>
+      <button class="btn btn-solid btn-wide" type="submit" id="btnSendCode">Email me a code</button>
+    </form>
+
+    <form id="codeForm" class="signin-form" hidden>
+      <label class="fld">6-digit code
+        <input type="text" id="signinCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="••••••">
+      </label>
+      <button class="btn btn-solid btn-wide" type="submit" id="btnConfirm">Sign in</button>
+      <button class="btn btn-ghost btn-wide" type="button" id="btnResend">Send a new code</button>
+    </form>
+
+    <p id="signinStatus" class="status" role="status" aria-live="polite"></p>
+  </main>
+
+  <!-- ============ THE DECK ============ -->
+  <div id="deckView" hidden>
+    <header class="runbar">
+      <div class="brand">
+        <img class="brand-logo" src="assets/crm/ss-logo.jpg" alt="Street Sharkz Professional">
+        <div>
+          <div class="brand-name">CHUMMY <span>CRM</span></div>
+          <div class="brand-sub">Street Sharkz Professional · Call Deck</div>
+        </div>
+      </div>
+      <div class="userbox">
+        <div class="user-who"><strong id="userName">—</strong> <span id="userRole" class="chip"></span></div>
+        <div class="user-actions">
+          <span id="syncNote" class="sync-note"></span>
+          <button id="btnSignOut" class="btn btn-ghost" type="button">Sign out</button>
+        </div>
+      </div>
+      <div class="run-stats">
+        <div class="stat"><label>Rank</label><strong id="rankNow">Deckhand</strong><small id="rankNext"></small></div>
+        <div class="stat"><label>Points</label><strong id="pointsNow">0</strong></div>
+        <div class="stat"><label>Streak</label><strong id="streakNow">0</strong></div>
+        <div class="stat"><label>Worked</label><strong><span id="workedNow">0</span>/<span id="queueSize">0</span></strong></div>
+      </div>
+      <div class="progress"><div id="progressFill"></div></div>
+      <div class="run-actions">
+        <button id="btnScorecard" class="btn btn-ghost" type="button">End session — scorecard</button>
+        <button id="btnDownload" class="btn btn-ghost" type="button">Download session log (JSON)</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="callcard" id="callCard">
+        <div class="cc-head">
+          <div>
+            <h1 id="ccBusiness">—</h1>
+            <div class="cc-meta" id="ccMeta"></div>
+          </div>
+          <div class="cc-stage" id="ccStage"></div>
+        </div>
+        <div class="cc-phone" id="ccPhone">—</div>
+        <div class="cc-why" id="ccWhy"></div>
+        <div class="cc-contact" id="ccContact"></div>
+
+        <div class="call-actions">
+          <button id="btnCall" class="btn btn-call" type="button">📞 CALL — open TextNow</button>
+          <a id="telFallback" class="btn btn-ghost" href="#">tel: fallback</a>
+          <div class="timer" id="callTimer">00:00</div>
+        </div>
+        <p class="hint">CALL opens TextNow web in a new tab and copies the number — paste it there to dial on the business line (+1 862-310-0775).</p>
+
+        <div class="logcard" id="logCard" hidden>
+          <h2>Log the outcome</h2>
+          <div class="tiles" id="outcomeTiles"></div>
+          <label class="fld">Follow-up
+            <div class="chips" id="followChips">
+              <button type="button" data-fu="tomorrow">Tomorrow</button>
+              <button type="button" data-fu="friday">Friday</button>
+              <button type="button" data-fu="date">Pick a date</button>
+              <button type="button" data-fu="email-info">Email info</button>
+              <button type="button" data-fu="text-info">Text info</button>
+              <button type="button" data-fu="not-a-good-time">Not a good time (+2d)</button>
+              <input type="date" id="fuDate" hidden>
+            </div>
+          </label>
+          <label class="fld">Notes
+            <textarea id="callNotes" rows="3" placeholder="Notes save as you type…"></textarea>
+          </label>
+          <div class="log-actions">
+            <button id="btnLog" class="btn btn-solid" type="button">Log it &amp; next call →</button>
+            <button id="btnComposeText" class="btn btn-ghost" type="button">✉ Compose text → Outbox</button>
+            <button id="btnSkip" class="btn btn-ghost" type="button">Skip — next call</button>
+          </div>
+        </div>
+
+        <div class="history">
+          <h2>History</h2>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel">
+          <h2>Scripts <span class="draft-tag">all DRAFT — new library</span></h2>
+          <div class="tabs" id="scriptTabs"></div>
+          <div class="script-body" id="scriptBody"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Payment panel — close links</h2>
+          <div id="payList" class="pay-list"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Outbox — texts <span class="draft-tag" id="outboxProvider">provider: — (setting)</span></h2>
+          <div id="outboxList" class="outbox-list"></div>
+          <p class="hint">First feeder in the wiring phase: the Assessment report mailer's TEXT OWED leads drop in here as QUEUED texts.</p>
+        </section>
+
+        <section class="panel">
+          <h2>Up next</h2>
+          <ol id="queueList" class="queue-list"></ol>
+        </section>
+
+        <section class="panel">
+          <h2>Tasks</h2>
+          <ul id="taskList" class="task-list"></ul>
+        </section>
+
+        <section class="panel">
+          <h2>Team on deck</h2>
+          <ul id="teamList" class="task-list"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <section class="scorecard" id="scorecard" hidden>
+      <h2>Session scorecard</h2>
+      <div class="sc-grid" id="scGrid"></div>
+      <p class="sc-note">Nov 30 baseline (the seed session): 20 worked · 6 infos · 1 callback · 0 closes. This run starts the ladder from Deckhand.</p>
+      <button id="btnCloseScore" class="btn btn-ghost" type="button">Back to the deck</button>
+    </section>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="assets/crm/crm.js"></script>
+</body>
+</html>
