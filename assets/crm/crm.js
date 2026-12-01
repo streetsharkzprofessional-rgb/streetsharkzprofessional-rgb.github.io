@@ -1,0 +1,621 @@
+// Chummy CRM — portal deck (Captain's order 2026-12-01, Portal Phase).
+// Team sign-in by emailed code (crmSendCode / crmConfirmCode via PortalAPI,
+// the same JSONP adapter the other Street Sharkz pages use), then the full
+// Call Deck experience with state loaded LIVE from the Chummy workbook
+// (crmGetState) and every log / task / outbox action written back (crmLog).
+// The pass lives in localStorage as { pass, user, expiresAt } — the crew
+// page's storage pattern. If the engine is unreachable or the pass dies,
+// the page falls back to the sign-in view with a plain message.
+(function () {
+  "use strict";
+
+  var KEY = "ss_crm_pass";
+  var DAY = 24 * 3600 * 1000;
+
+  // ---- static desk content (scripts + close links ride with the page,
+  // exactly as they did in the standalone deck's data.js) ----
+  var SCRIPTS = {
+    "opener": {
+      "label": "Opener",
+      "status": "DRAFT",
+      "lines": [
+        "Salutations, I am Deuce Skywalker, Street Sharkz Professional.",
+        "I called because [business] works [territory], and operators there lose booked jobs when an inquiry comes in and nobody answers it fast.",
+        "One question: when someone asks about your work and doesn't buy — do you know where they went?",
+        "That's the leak we fix. Stay with me for sixty seconds and I'll show you the plug."
+      ]
+    },
+    "lead-engine": {
+      "label": "Lead Engine",
+      "status": "DRAFT",
+      "lines": [
+        "We build prospect packs: 25 qualified prospects in your territory, verified one by one, built for what you sell, delivered in 24 hours.",
+        "Raheem Medley at Victoryline Solar ran a 25 pack and closed four — over $1,300 in commission. Individual result, not a guarantee of earnings.",
+        "The Starter pack is $50. Want me to build yours?"
+      ]
+    },
+    "assessment": {
+      "label": "Assessment",
+      "status": "DRAFT",
+      "lines": [
+        "Start free. The Sharked Up Assessment maps your operation across five pillars — hydration, nutrition, fitness, mind, economics — and shows you exactly where the leak is.",
+        "Two minutes, no cost, and the report is yours either way. Then you decide what to fix first."
+      ]
+    },
+    "conversion-fix": {
+      "label": "Conversion Fix",
+      "status": "DRAFT",
+      "lines": [
+        "If people are finding you and not buying, the problem is the path between the two — not your work.",
+        "The Client Conversion Fix walks that path with you and repairs the break. We start with what your inquiries see in the first sixty seconds."
+      ]
+    },
+    "objections": {
+      "label": "Objections",
+      "status": "DRAFT",
+      "lines": [
+        "PRICE — 'I hear you. That's why the Starter is $50 and not $500 — one closed job from the pack pays for it many times over. The pack is verified before it ships; my name rides on it.'",
+        "SEND ME INFO — 'Done. I'll send it to the address you give me, and I'll call you Friday to walk it. Fair?'",
+        "NOT INTERESTED — 'Understood. One thing before I go: the Assessment is free and it maps where the leaks are. If the map ever matters, we're here.'",
+        "NO TIME — 'Then I'll be quick: $50, 25 verified prospects in your territory, 24 hours. Say the word and it's built.'"
+      ]
+    },
+    "voicemail": {
+      "label": "Voicemail Drop",
+      "status": "DRAFT",
+      "lines": [
+        "Salutations, this is Deuce Skywalker, Street Sharkz Professional. I called because [business] works [territory] and we build verified prospect packs for operators there — 25 qualified prospects, $50, delivered in 24 hours.",
+        "Reach me at +1 862-310-0775. Stay Sharked Up."
+      ]
+    }
+  };
+  var PAYMENTS = [
+    { "label": "Lead Engine Starter", "price": "$50", "url": "https://buy.stripe.com/3cI5kE0xQadTesw9iE7kc0f", "plink": "plink_1UbPeJLbzWxy67TM3LCygHHW" },
+    { "label": "Lead Engine Exclusive", "price": "$100", "url": "https://buy.stripe.com/8x25kE2FYadT8487aw7kc0g", "plink": "plink_1UbPf6LbzWxy67TMFehI3UxA" },
+    { "label": "Lead Engine Plus", "price": "$150", "url": "https://buy.stripe.com/9B67sMcgyadT1FKbqM7kc0h", "plink": "plink_1UbPfdLbzWxy67TMZd3SW2WD" },
+    { "label": "Peak Performance Beta", "price": "$10", "url": "https://buy.stripe.com/00waEYfsK99P70466s7kc0l", "plink": "plink_1Uc5ugLbzWxy67TMds8rYM41" },
+    { "label": "Sharked Up Bundle", "price": "$30", "url": "https://buy.stripe.com/4gM14o4O64Tz5W09iE7kc0i", "plink": "plink_1UbPpuLbzWxy67TMjYi2HTQx" },
+    { "label": "Founding Sharkz", "price": "$50", "url": "https://buy.stripe.com/5kQfZi94m85L98camI7kc0k", "plink": "plink_1UbQUsLbzWxy67TMYOkDqbtG" }
+  ];
+
+  var OUTCOMES = [
+    { k: "Answered", pts: 10, cls: "good", contact: true },
+    { k: "Voicemail", pts: 3, cls: "", contact: false },
+    { k: "No Answer", pts: 2, cls: "", contact: false },
+    { k: "Hung Up", pts: 0, cls: "bad", contact: false },
+    { k: "Gatekeeper", pts: 5, cls: "", contact: true },
+    { k: "Callback Set", pts: 25, cls: "hot", contact: true },
+    { k: "Info Requested", pts: 20, cls: "hot", contact: true },
+    { k: "Not Interested", pts: 5, cls: "bad", contact: true },
+    { k: "Closed", pts: 100, cls: "hot", contact: true }
+  ];
+  var RANK_AT = [0, 50, 120, 220, 350, 500, 700, 1000]; // points thresholds, ladder order
+
+  var $ = function (id) { return document.getElementById(id); };
+  var D = null;        // workbook state from crmGetState (+ scripts/payments)
+  var S = {};          // settings
+  var session = null;  // { pass, user, expiresAt }
+  var byName = {};
+  var queueContacts = [];
+
+  var state = {
+    idx: 0, points: 0, streak: 0, bestStreak: 0, worked: 0,
+    counts: {}, log: [], notes: {}, outcome: null, followUp: null, outbox: [],
+    timerSec: 0, timerId: null, callStartedAt: null
+  };
+  OUTCOMES.forEach(function (o) { state.counts[o.k] = 0; });
+
+  /* ---------------- pass storage (crew page pattern) ---------------- */
+  function expiryMs(value) {
+    if (value == null || value === "") return Date.now() + (30 * DAY);
+    if (typeof value === "number" && isFinite(value)) return value < 1e12 ? value * 1000 : value;
+    var parsed = new Date(value).getTime();
+    return isNaN(parsed) ? 0 : parsed;
+  }
+  function readSession() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (!data || typeof data.pass !== "string" || !data.pass) { localStorage.removeItem(KEY); return null; }
+      var exp = data.expiresAt ? new Date(data.expiresAt).getTime() : 0;
+      if (!exp || isNaN(exp) || exp <= Date.now()) { localStorage.removeItem(KEY); return null; }
+      return { pass: data.pass, user: data.user || {}, expiresAt: data.expiresAt };
+    } catch (ignore) {
+      try { localStorage.removeItem(KEY); } catch (again) {}
+      return null;
+    }
+  }
+  function saveSession(pass, user, expiresAt) {
+    var exp = expiryMs(expiresAt);
+    if (!exp || exp <= Date.now()) return false;
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ pass: String(pass), user: user || {}, expiresAt: new Date(exp).toISOString() }));
+      return true;
+    } catch (ignore) { return false; }
+  }
+  function clearSession() { try { localStorage.removeItem(KEY); } catch (ignore) {} }
+
+  /* ---------------- engine ---------------- */
+  function api(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (!window.PortalAPI || typeof window.PortalAPI.call !== "function") {
+      return Promise.reject(new Error("unwired"));
+    }
+    return window.PortalAPI.call.apply(null, [fn].concat(args));
+  }
+  function engineTrouble(result) {
+    if (result == null || typeof result !== "object") return true;
+    if (result.ok !== true && result.ok !== false) return true;
+    var err = String(result.error || "").toLowerCase();
+    if (!err) return false;
+    return /unknown action|unknown function|unknown_action|unknown_function|is not a function|not implemented|not deployed|script function|exception:|google|https?:|macros\//.test(err);
+  }
+  function syncNote(text) { var n = $("syncNote"); if (n) n.textContent = text; }
+  function postLog(entry) {
+    if (!session) return;
+    api("crmLog", session.pass, entry).then(function (res) {
+      syncNote(res && res.ok ? "Workbook synced ✓ " + new Date().toLocaleTimeString() : "Workbook sync failed — keep the session log download.");
+    }).catch(function () {
+      syncNote("Workbook sync failed — keep the session log download.");
+    });
+  }
+
+  /* ---------------- views ---------------- */
+  function showSignin(message) {
+    stopTimer();
+    $("deckView").hidden = true;
+    $("signinView").hidden = false;
+    if (message) say(message);
+  }
+  function say(message) { $("signinStatus").textContent = message || ""; }
+  function setBusy(on) {
+    ["btnSendCode", "btnConfirm", "btnResend"].forEach(function (id) { var b = $(id); if (b) b.disabled = on; });
+  }
+
+  function sendCode() {
+    var email = $("signinEmail").value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      $("signinEmail").setAttribute("aria-invalid", "true");
+      say("Enter the email on your team record.");
+      return;
+    }
+    $("signinEmail").removeAttribute("aria-invalid");
+    setBusy(true);
+    say("Sending…");
+    api("crmSendCode", { email: email }).then(function (res) {
+      setBusy(false);
+      if (engineTrouble(res)) { say("The CRM engine didn't answer. Try again in a moment."); return; }
+      // Same words whether or not the email is on the roll — the engine
+      // only actually sends to active team rows.
+      $("codeForm").hidden = false;
+      say("If that email is on the team roll, your code is on its way. It expires in 15 minutes.");
+      $("signinCode").focus();
+    }).catch(function () {
+      setBusy(false);
+      say("Could not reach the CRM. Check your connection and try again.");
+    });
+  }
+
+  function confirmCode() {
+    var email = $("signinEmail").value.trim().toLowerCase();
+    var code = $("signinCode").value.trim();
+    if (!/^\d{6}$/.test(code)) {
+      $("signinCode").setAttribute("aria-invalid", "true");
+      say("Enter the 6-digit code from the email.");
+      return;
+    }
+    $("signinCode").removeAttribute("aria-invalid");
+    setBusy(true);
+    say("Checking…");
+    api("crmConfirmCode", { email: email, code: code }).then(function (res) {
+      setBusy(false);
+      if (engineTrouble(res)) { say("The CRM engine didn't answer. Try again in a moment."); return; }
+      if (!res || !res.ok || !res.pass) {
+        // One plain answer for every failure — never reveals which part failed.
+        say("That sign-in didn't go through. Check the code, or send a new one.");
+        return;
+      }
+      if (!saveSession(res.pass, res.user, res.expiresAt)) {
+        say("Signed in, but this browser wouldn't keep the session. Try a regular window.");
+        return;
+      }
+      session = readSession();
+      loadState("Welcome aboard.");
+    }).catch(function () {
+      setBusy(false);
+      say("Could not reach the CRM. Check your connection and try again.");
+    });
+  }
+
+  function loadState(greeting) {
+    if (!session) { showSignin(""); return; }
+    api("crmGetState", session.pass).then(function (res) {
+      if (engineTrouble(res)) { showSignin("The CRM engine didn't answer. Try again in a moment."); return; }
+      if (!res || !res.ok) {
+        clearSession(); session = null;
+        showSignin("Your session needs a fresh sign-in.");
+        return;
+      }
+      D = res;
+      D.scripts = SCRIPTS;
+      D.payments = PAYMENTS;
+      S = D.settings || {};
+      byName = {};
+      (D.contacts || []).forEach(function (c) { byName[c.business] = c; });
+      queueContacts = (D.queue || []).map(function (n) { return byName[n]; }).filter(Boolean);
+      state.outbox = (D.outbox || []).slice();
+      state.idx = 0; state.points = 0; state.streak = 0; state.bestStreak = 0; state.worked = 0;
+      state.log = []; state.notes = {};
+      OUTCOMES.forEach(function (o) { state.counts[o.k] = 0; });
+
+      $("userName").textContent = (D.user && D.user.name) || (session.user && session.user.name) || "Team";
+      $("userRole").textContent = (D.user && D.user.role) || (session.user && session.user.role) || "";
+      $("outboxProvider").textContent = "provider: " + (S.sms_provider || "manual") + " (setting) · texts send assisted from TextNow";
+      $("signinView").hidden = true;
+      $("deckView").hidden = false;
+      syncNote(greeting || "");
+      renderScripts("opener");
+      renderPayments();
+      renderTasks();
+      renderTeam();
+      renderOutbox();
+      renderCall();
+    }).catch(function () {
+      showSignin("Could not reach the CRM. Check your connection and try again.");
+    });
+  }
+
+  /* ---------------- deck (ported from the standalone Call Deck) ---------------- */
+  function rankFor(points) {
+    var RANKS = (S.rank_ladder || "Deckhand").split(",");
+    var r = 0;
+    for (var i = 0; i < RANK_AT.length; i++) { if (points >= RANK_AT[i]) r = i; }
+    return { now: RANKS[Math.min(r, RANKS.length - 1)], next: RANKS[r + 1] || null, nextAt: RANK_AT[r + 1] || null };
+  }
+
+  function renderRunbar() {
+    var rk = rankFor(state.points);
+    $("rankNow").textContent = rk.now;
+    $("rankNext").textContent = rk.next ? ("→ " + rk.next + " at " + rk.nextAt + " pts") : "top of the ladder";
+    $("pointsNow").textContent = state.points;
+    $("streakNow").textContent = state.streak;
+    $("workedNow").textContent = state.worked;
+    $("queueSize").textContent = queueContacts.length;
+    $("progressFill").style.width = (queueContacts.length ? (state.worked / queueContacts.length * 100) : 0) + "%";
+  }
+
+  function historyFor(name) {
+    return (D.activities || []).filter(function (a) { return a.contact === name; })
+      .concat(state.log.filter(function (a) { return a.contact === name; }));
+  }
+
+  function renderCall() {
+    var c = queueContacts[state.idx];
+    stopTimer();
+    state.outcome = null; state.followUp = null;
+    document.querySelectorAll(".tile").forEach(function (t) { t.classList.remove("sel"); });
+    document.querySelectorAll("#followChips button").forEach(function (b) { b.classList.remove("sel"); });
+    $("fuDate").hidden = true;
+    if (!c) {
+      $("ccBusiness").textContent = "Board cleared 🏴‍☠️";
+      $("ccPhone").textContent = "—";
+      $("ccMeta").textContent = "Every queued call is worked. End the session and read the scorecard.";
+      $("ccWhy").textContent = ""; $("ccContact").textContent = ""; $("ccStage").textContent = "";
+      $("logCard").hidden = true; $("historyList").innerHTML = "";
+      renderQueueList(); renderRunbar(); return;
+    }
+    $("ccBusiness").textContent = c.business;
+    $("ccMeta").textContent = [c.trade, c.territory].filter(Boolean).join(" · ") || "—";
+    $("ccPhone").textContent = c.phone || "no number on file";
+    $("ccStage").textContent = c.stage;
+    $("ccStage").className = "cc-stage" + (c.stage === "DO NOT CALL" ? " dnc" : "");
+    var reason = "";
+    (D.tasks || []).forEach(function (t) { if (t.contact === c.business) reason = t.task; });
+    $("ccWhy").textContent = "WHY: " + (reason || c.nextAction || "Queued prospect") + (c.nextDate ? " · due " + c.nextDate : "");
+    $("ccContact").textContent = (c.email ? "✉ " + c.email + " · " : "") + (c.notes || "");
+    $("telFallback").href = c.phone ? "tel:" + c.phone.replace(/[^+\d]/g, "") : "#";
+    $("callNotes").value = state.notes[c.business] || "";
+    $("logCard").hidden = true;
+    var h = historyFor(c.business);
+    $("historyList").innerHTML = h.length ? h.slice().reverse().map(function (a) {
+      return '<div class="hrow"><b>' + a.timestamp + " · " + a.type + " · " + a.outcome + "</b>" + (a.actor ? " · by " + a.actor : "") + "<br>" + (a.note || "") + "</div>";
+    }).join("") : '<div class="empty">No history yet — this call writes the first line.</div>';
+    renderQueueList(); renderRunbar();
+  }
+
+  function renderQueueList() {
+    $("queueList").innerHTML = queueContacts.map(function (c, i) {
+      var doneCls = i < state.idx ? ' class="done"' : "";
+      return "<li" + doneCls + ">" + c.business + ' <span class="qdue">' + (c.nextDate || "") + "</span></li>";
+    }).join("");
+  }
+
+  function composeInfoText(c, kind) {
+    return "Salutations, this is Deuce Skywalker, Street Sharkz Professional. " +
+      "As promised — the Lead Engine Starter: 25 qualified prospects in your territory, verified, delivered in 24 hours, $50: https://buy.stripe.com/3cI5kE0xQadTesw9iE7kc0f " +
+      "Raheem Medley ran a 25 pack and closed four ($1,300+ commission; individual result, not a guarantee). Reply here and we build yours. — Street Sharkz";
+  }
+
+  function queueOutbox(c, source) {
+    var entry = {
+      queued_at: new Date().toISOString(), contact: c.business, phone: c.phone || "",
+      channel: "sms", message: composeInfoText(c), source: source, status: "QUEUED", sent_at: ""
+    };
+    state.outbox.push(entry);
+    if (D) D.outbox = state.outbox;
+    renderOutbox();
+    postLog({ type: "outbox_add", contact: entry.contact, phone: entry.phone, message: entry.message, source: entry.source, queued_at: entry.queued_at });
+    return entry;
+  }
+
+  function renderOutbox() {
+    var box = $("outboxList");
+    if (!state.outbox.length) {
+      box.innerHTML = '<div class="empty">Outbox empty — nothing owed. Compose a text from the call card, or set the follow-up to “Text info” when you log a call.</div>';
+      return;
+    }
+    box.innerHTML = state.outbox.map(function (e, i) { return { e: e, i: i }; }).reverse().map(function (p) {
+      var e = p.e;
+      var actions = "";
+      if (e.status === "QUEUED") {
+        actions = '<div class="oactions"><button type="button" data-send="' + p.i + '">Send via TextNow</button>' +
+          '<button type="button" data-sent="' + p.i + '">Mark sent</button></div>';
+      }
+      return '<div class="orow"><div class="ohead"><b>' + e.contact + "</b> · " + e.phone +
+        ' <span class="chip chip-' + String(e.status).toLowerCase() + '">' + e.status + '</span></div>' +
+        '<div class="omsg">' + e.message + '</div><div class="ometa">' + e.source + " · queued " + String(e.queued_at).slice(0, 16).replace("T", " ") + "</div>" + actions + "</div>";
+    }).join("");
+    box.querySelectorAll("[data-send]").forEach(function (b) {
+      b.addEventListener("click", function () { sendViaTextNow(parseInt(b.getAttribute("data-send"), 10)); });
+    });
+    box.querySelectorAll("[data-sent]").forEach(function (b) {
+      b.addEventListener("click", function () { markOutboxSent(parseInt(b.getAttribute("data-sent"), 10)); });
+    });
+  }
+
+  function sendViaTextNow(i) {
+    var e = state.outbox[i];
+    if (!e) return;
+    if (navigator.clipboard) { navigator.clipboard.writeText(e.message); }
+    window.open((S.dialer_url || "https://www.textnow.com/messaging"), "_blank");
+  }
+
+  function markOutboxSent(i) {
+    var e = state.outbox[i];
+    if (!e) return;
+    e.status = "SENT";
+    e.sent_at = new Date().toISOString();
+    renderOutbox();
+    postLog({ type: "outbox_sent", queued_at: e.queued_at, phone: e.phone });
+  }
+
+  function renderTasks() {
+    $("taskList").innerHTML = (D.tasks || []).map(function (t) {
+      return '<li><span class="tdue">' + t.due + "</span> — " + t.contact + ": " + t.task + "</li>";
+    }).join("");
+  }
+
+  function renderTeam() {
+    $("teamList").innerHTML = (D.team || []).map(function (m) {
+      return "<li>" + m.name + ' <span class="tdue">' + m.role + "</span></li>";
+    }).join("") || "<li>Just you, for now.</li>";
+  }
+
+  function renderScripts(key) {
+    var keys = Object.keys(D.scripts);
+    $("scriptTabs").innerHTML = keys.map(function (k) {
+      return '<button type="button" data-script="' + k + '"' + (k === key ? ' class="sel"' : "") + ">" + D.scripts[k].label + "</button>";
+    }).join("");
+    document.querySelectorAll("#scriptTabs button").forEach(function (b) {
+      b.addEventListener("click", function () { renderScripts(b.getAttribute("data-script")); });
+    });
+    var sc = D.scripts[key];
+    $("scriptBody").innerHTML = '<div class="draft">STATUS: ' + sc.status + " — fresh desk script, Captain's voice, not loaded from any archive</div>" +
+      sc.lines.map(function (l) { return "<p>" + l + "</p>"; }).join("");
+  }
+
+  function renderPayments() {
+    $("payList").innerHTML = D.payments.map(function (p, i) {
+      return '<div class="prow"><div><span class="plabel">' + p.label + '</span> <span class="pprice">' + p.price + '</span></div>' +
+        '<button type="button" data-pay="' + i + '">Copy link</button></div>';
+    }).join("");
+    document.querySelectorAll("[data-pay]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var p = D.payments[Number(b.getAttribute("data-pay"))];
+        copyText(p.url); b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Copy link"; }, 1500);
+      });
+    });
+  }
+
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(function () {}); }
+  }
+
+  function startTimer() {
+    stopTimer(); state.timerSec = 0; state.callStartedAt = new Date();
+    $("callTimer").textContent = "00:00";
+    state.timerId = setInterval(function () {
+      state.timerSec++;
+      var m = String(Math.floor(state.timerSec / 60)).padStart(2, "0");
+      var s = String(state.timerSec % 60).padStart(2, "0");
+      $("callTimer").textContent = m + ":" + s;
+    }, 1000);
+  }
+  function stopTimer() { if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } }
+
+  function addDays(days) {
+    var d = new Date(); d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+  function nextFriday() {
+    var d = new Date(); var add = (5 - d.getDay() + 7) % 7; if (add === 0) add = 7;
+    d.setDate(d.getDate() + add); return d.toISOString().slice(0, 10);
+  }
+
+  function resolveFollowUp(fu) {
+    if (!fu) return null;
+    if (fu === "tomorrow") return { kind: "callback", date: addDays(1) };
+    if (fu === "friday") return { kind: "callback", date: nextFriday() };
+    if (fu === "date") return { kind: "callback", date: $("fuDate").value || null };
+    if (fu === "email-info") return { kind: "email-info", date: null };
+    if (fu === "text-info") return { kind: "text-info", date: null };
+    if (fu === "not-a-good-time") return { kind: "requeue", date: addDays(Number(S.not_good_time_requeue_days || 2)) };
+    return null;
+  }
+
+  // Map the outcome tile + follow-up onto the workbook's stage language,
+  // the same words the seed rows use.
+  function stageUpdate(c, outcomeKey, fu) {
+    var u = { stage: "", nextAction: "", nextDate: "" };
+    if (outcomeKey === "Hung Up") {
+      u.stage = "CALLED";
+      u.nextAction = "Cool off " + Number(S.hungup_cooloff_days || 14) + " days (hung-up rule)";
+      u.nextDate = addDays(Number(S.hungup_cooloff_days || 14));
+    } else if (outcomeKey === "Not Interested") {
+      u.stage = "NOT INTERESTED"; u.nextAction = "None"; u.nextDate = "";
+    } else if (outcomeKey === "Closed") {
+      u.stage = "INTAKE"; u.nextAction = "Intake — send payment link / start delivery"; u.nextDate = "";
+    } else if (outcomeKey === "Callback Set") {
+      u.stage = "CALLBACK DUE"; u.nextAction = "Callback"; u.nextDate = fu && fu.date ? fu.date : "";
+    } else if (outcomeKey === "Info Requested") {
+      if (fu && (fu.kind === "email-info" || fu.kind === "text-info")) {
+        u.stage = "INFO SENT"; u.nextAction = "Follow up on the info"; u.nextDate = addDays(2);
+      } else {
+        u.stage = "CALLED"; u.nextAction = "Send info"; u.nextDate = "";
+      }
+    } else {
+      u.stage = "CALLED"; u.nextAction = c.nextAction || ""; u.nextDate = c.nextDate || "";
+    }
+    if (fu && fu.kind === "callback" && fu.date && outcomeKey !== "Callback Set") {
+      u.stage = "CALLBACK DUE"; u.nextAction = "Callback"; u.nextDate = fu.date;
+    }
+    if (fu && fu.kind === "requeue") {
+      u.nextAction = "Re-queue — not a good time"; u.nextDate = fu.date;
+      if (!u.stage) u.stage = "CALLED";
+    }
+    return u;
+  }
+
+  /* ---------------- wiring ---------------- */
+  $("emailForm").addEventListener("submit", function (ev) { ev.preventDefault(); sendCode(); });
+  $("codeForm").addEventListener("submit", function (ev) { ev.preventDefault(); confirmCode(); });
+  $("btnResend").addEventListener("click", function () { sendCode(); });
+  $("btnSignOut").addEventListener("click", function () {
+    clearSession(); session = null; D = null;
+    $("signinCode").value = "";
+    $("codeForm").hidden = true;
+    showSignin("Signed out. The deck remembers nothing on this browser now.");
+  });
+
+  $("outcomeTiles").innerHTML = OUTCOMES.map(function (o) {
+    return '<button type="button" class="tile ' + o.cls + '" data-outcome="' + o.k + '">' + o.k + " · +" + o.pts + "</button>";
+  }).join("");
+  document.querySelectorAll(".tile").forEach(function (t) {
+    t.addEventListener("click", function () {
+      document.querySelectorAll(".tile").forEach(function (x) { x.classList.remove("sel"); });
+      t.classList.add("sel"); state.outcome = t.getAttribute("data-outcome");
+    });
+  });
+  document.querySelectorAll("#followChips button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("#followChips button").forEach(function (x) { x.classList.remove("sel"); });
+      b.classList.add("sel"); state.followUp = b.getAttribute("data-fu");
+      $("fuDate").hidden = state.followUp !== "date";
+    });
+  });
+  $("callNotes").addEventListener("input", function () {
+    var c = queueContacts[state.idx]; if (c) state.notes[c.business] = $("callNotes").value;
+  });
+
+  $("btnCall").addEventListener("click", function () {
+    var c = queueContacts[state.idx]; if (!c || !c.phone) return;
+    copyText(c.phone.replace(/[^+\d]/g, ""));
+    window.open(S.dialer_url || "https://www.textnow.com/messaging", "_blank");
+    startTimer();
+    $("logCard").hidden = false;
+    $("logCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+
+  $("btnLog").addEventListener("click", function () {
+    var c = queueContacts[state.idx]; if (!c) return;
+    if (!state.outcome) { alert("Pick an outcome tile first."); return; }
+    var o = OUTCOMES.filter(function (x) { return x.k === state.outcome; })[0];
+    state.points += o.pts; state.counts[o.k]++; state.worked++;
+    if (o.k === "Hung Up") { state.streak = 0; } else if (o.contact) { state.streak++; }
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    var fu = resolveFollowUp(state.followUp);
+    var note = $("callNotes").value || "";
+    var entry = {
+      timestamp: new Date().toISOString(), contact: c.business, type: "call",
+      outcome: o.k, points: o.pts, durationSec: state.timerSec,
+      note: note || c.lastOutcome || "",
+      followUp: fu, actor: (D.user && D.user.name) || ""
+    };
+    if (o.k === "Hung Up") entry.coolOffUntil = addDays(Number(S.hungup_cooloff_days || 14));
+    if (fu && fu.kind === "text-info") { entry.outbox = queueOutbox(c, "info"); }
+    if (fu && fu.kind === "email-info") { entry.followUpNote = "Email info owed — send from the business Gmail and log it."; }
+    state.log.push(entry);
+
+    // Write back to the workbook: the activity (+ stage update rides with
+    // it), and a Tasks row whenever a callback date was set.
+    var u = stageUpdate(c, o.k, fu);
+    postLog({
+      type: "activity", contact: c.business, activityType: "call",
+      outcome: o.k, note: note,
+      stage: u.stage, nextAction: u.nextAction, nextDate: u.nextDate
+    });
+    if (fu && fu.kind === "callback" && fu.date) {
+      var taskRow = { due: fu.date, contact: c.business, task: "Callback — " + o.k, status: "open" };
+      D.tasks.push(taskRow);
+      postLog({ type: "task", contact: taskRow.contact, task: taskRow.task, due: taskRow.due });
+      renderTasks();
+    }
+    // Keep the local contact in step with what the workbook now says.
+    c.stage = u.stage || c.stage; c.lastOutcome = o.k;
+    c.nextAction = u.nextAction; c.nextDate = u.nextDate;
+    state.idx++;
+    renderCall();
+  });
+  $("btnSkip").addEventListener("click", function () { state.idx++; renderCall(); });
+
+  $("btnComposeText").addEventListener("click", function () {
+    var c = queueContacts[state.idx]; if (!c) return;
+    if (!c.phone) { alert("No phone on file for " + c.business + " — nothing to queue."); return; }
+    queueOutbox(c, "manual");
+    $("btnComposeText").textContent = "Queued ✓ — see Outbox";
+    setTimeout(function () { $("btnComposeText").textContent = "✉ Compose text → Outbox"; }, 1600);
+  });
+
+  $("btnDownload").addEventListener("click", function () {
+    var payload = {
+      product: "Chummy CRM — portal session log", tenant_id: "street-sharkz",
+      actor: (D && D.user) || null,
+      exportedAt: new Date().toISOString(), points: state.points, worked: state.worked,
+      bestStreak: state.bestStreak, counts: state.counts, activities: state.log, notes: state.notes, outbox: state.outbox
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 1)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "chummy-session-log.json"; a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  $("btnScorecard").addEventListener("click", function () {
+    var rk = rankFor(state.points);
+    var cells = [
+      ["Calls worked", state.worked], ["Contacts", OUTCOMES.filter(function (o) { return o.contact; }).reduce(function (n, o) { return n + state.counts[o.k]; }, 0)],
+      ["Infos (requested)", state.counts["Info Requested"]], ["Callbacks set", state.counts["Callback Set"]],
+      ["Closes", state.counts["Closed"]], ["Points", state.points],
+      ["Best streak", state.bestStreak], ["Rank", rk.now], ["Hung up on", state.counts["Hung Up"]]
+    ];
+    $("scGrid").innerHTML = cells.map(function (c) { return '<div class="cell"><b>' + c[1] + "</b>" + c[0] + "</div>"; }).join("");
+    $("scorecard").hidden = false;
+    $("scorecard").scrollIntoView({ behavior: "smooth" });
+  });
+  $("btnCloseScore").addEventListener("click", function () { $("scorecard").hidden = true; });
+
+  /* ---------------- boot ---------------- */
+  session = readSession();
+  if (session) loadState("");
+  else showSignin("");
+})();
