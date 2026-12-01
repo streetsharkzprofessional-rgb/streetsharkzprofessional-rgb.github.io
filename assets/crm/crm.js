@@ -19,26 +19,26 @@
       "label": "Opener",
       "status": "DRAFT",
       "lines": [
-        "Salutations, I am Deuce Skywalker, Street Sharkz Professional.",
-        "I called because [business] works [territory], and operators there lose booked jobs when an inquiry comes in and nobody answers it fast.",
+        "I'd like to put buyers in front of your business — that's why I'm calling.",
+        "Deuce Skywalker, Street Sharkz Professional. We collect buyers for sellers: real, qualified, pre-prospected leads in [territory], built for what you sell.",
         "One question: when someone asks about your work and doesn't buy — do you know where they went?",
-        "That's the leak we fix. Stay with me for sixty seconds and I'll show you the plug."
+        "Sixty seconds and I'll show you exactly how it works."
       ]
     },
     "lead-engine": {
       "label": "Lead Engine",
       "status": "DRAFT",
       "lines": [
-        "We build prospect packs: 25 qualified prospects in your territory, verified one by one, built for what you sell, delivered in 24 hours.",
+        "Here's the offer, plain: 25 qualified prospects in your territory — real businesses, verified one by one, prospected for what you sell — delivered in 24 hours.",
         "Raheem Medley at Victoryline Solar ran a 25 pack and closed four — over $1,300 in commission. Individual result, not a guarantee of earnings.",
-        "The Starter pack is $50. Want me to build yours?"
+        "The Starter is $50. I'd like to build yours today — say the word and it starts."
       ]
     },
     "assessment": {
       "label": "Assessment",
       "status": "DRAFT",
       "lines": [
-        "Start free. The Sharked Up Assessment maps your operation across five pillars — hydration, nutrition, fitness, mind, economics — and shows you exactly where the leak is.",
+        "I'd like to start you free: the Sharked Up Assessment maps your operation across five pillars — hydration, nutrition, fitness, mind, economics — and shows exactly where the leak is.",
         "Two minutes, no cost, and the report is yours either way. Then you decide what to fix first."
       ]
     },
@@ -46,25 +46,25 @@
       "label": "Conversion Fix",
       "status": "DRAFT",
       "lines": [
-        "If people are finding you and not buying, the problem is the path between the two — not your work.",
-        "The Client Conversion Fix walks that path with you and repairs the break. We start with what your inquiries see in the first sixty seconds."
+        "I'd like to look at one thing with you: the path between someone finding you and someone buying. That's usually where the money leaks — not in your work.",
+        "The Client Conversion Fix walks that path and repairs the break, starting with what your inquiries see in the first sixty seconds."
       ]
     },
     "objections": {
       "label": "Objections",
       "status": "DRAFT",
       "lines": [
-        "PRICE — 'I hear you. That's why the Starter is $50 and not $500 — one closed job from the pack pays for it many times over. The pack is verified before it ships; my name rides on it.'",
+        "PRICE — 'I hear you. That's why the Starter is $50 and not $500 — one closed job from the pack pays for it many times over. Every prospect is verified before it ships; my name rides on it.'",
         "SEND ME INFO — 'Done. I'll send it to the address you give me, and I'll call you Friday to walk it. Fair?'",
         "NOT INTERESTED — 'Understood. One thing before I go: the Assessment is free and it maps where the leaks are. If the map ever matters, we're here.'",
-        "NO TIME — 'Then I'll be quick: $50, 25 verified prospects in your territory, 24 hours. Say the word and it's built.'"
+        "NO TIME — 'Then quick: $50, 25 verified prospects in your territory, in your hands in 24 hours. Say the word and it's built.'"
       ]
     },
     "voicemail": {
       "label": "Voicemail Drop",
       "status": "DRAFT",
       "lines": [
-        "Salutations, this is Deuce Skywalker, Street Sharkz Professional. I called because [business] works [territory] and we build verified prospect packs for operators there — 25 qualified prospects, $50, delivered in 24 hours.",
+        "Deuce Skywalker, Street Sharkz Professional. I'd like to put buyers in front of [business] — we collect buyers for sellers: 25 qualified, verified prospects in [territory], $50, delivered in 24 hours.",
         "Reach me at +1 862-310-0775. Stay Sharked Up."
       ]
     }
@@ -332,8 +332,8 @@
   }
 
   function composeInfoText(c, kind) {
-    return "Salutations, this is Deuce Skywalker, Street Sharkz Professional. " +
-      "As promised — the Lead Engine Starter: 25 qualified prospects in your territory, verified, delivered in 24 hours, $50: https://buy.stripe.com/3cI5kE0xQadTesw9iE7kc0f " +
+    return "Deuce Skywalker, Street Sharkz Professional. I'd like to put buyers in front of your business — " +
+      "as promised, the Lead Engine Starter: 25 qualified prospects in your territory, verified, delivered in 24 hours, $50: https://buy.stripe.com/3cI5kE0xQadTesw9iE7kc0f " +
       "Raheem Medley ran a 25 pack and closed four ($1,300+ commission; individual result, not a guarantee). Reply here and we build yours. — Street Sharkz";
   }
 
