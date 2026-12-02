@@ -48,10 +48,9 @@
     <section class="section">
       <div class="wrap narrow">
         <p class="eyebrow">Street Sharkz Professional — Buyer Survey</p>
-        <h1>Tell us what you need</h1>
+        <h1 id="survey-title">Tell us what you need</h1>
         <div class="prose stack">
-          <p>Two minutes, five questions. Answer where you actually stand — not where you post like you stand. We count real answers from real buyers in Camden County, and the numbers shape what gets built and who gets called.</p>
-          <p>Two things come back to you free: a personal Sharked Up Assessment — your map across the five pillars — and one RPA picked for you, a revenue-producing action matched to the answers you give here.</p>
+          <p id="survey-lede">Two minutes, five questions. Answer where you actually stand — not where you post like you stand. We count real answers from real buyers in Camden County — and every survey comes with a free personal Sharked Up Assessment and one RPA picked for you.</p>
         </div>
         <form id="survey-form" class="form-card" novalidate>
           <div id="form-errors" class="form-errors" role="alert" tabindex="-1" hidden></div>
@@ -59,50 +58,7 @@
             <label for="survey-hp">Company website</label>
             <input id="survey-hp" name="hp" type="text" tabindex="-1" autocomplete="off" maxlength="200">
           </div>
-          <fieldset class="q" id="field-pillar"><legend>1. Which area of your life needs the most work right now?</legend>
-            <label class="choice"><input type="radio" name="pillar" value="nutrition" required> Nutrition</label>
-            <label class="choice"><input type="radio" name="pillar" value="fitness"> Fitness</label>
-            <label class="choice"><input type="radio" name="pillar" value="mind"> Mind &amp; focus</label>
-            <label class="choice"><input type="radio" name="pillar" value="career"> Career &amp; work</label>
-            <label class="choice"><input type="radio" name="pillar" value="money"> Money</label>
-          </fieldset>
-          <fieldset class="q" id="field-pain"><legend>2. What's the hardest part of it right now?</legend>
-            <div id="pain-options">
-              <label class="choice"><input type="radio" name="pain" value="No time" required> No time</label>
-              <label class="choice"><input type="radio" name="pain" value="Don't know where to start"> Don't know where to start</label>
-              <label class="choice"><input type="radio" name="pain" value="Start strong, fall off"> Start strong, fall off</label>
-              <label class="choice"><input type="radio" name="pain" value="Too expensive"> Too expensive</label>
-              <label class="choice"><input type="radio" name="pain" value="No one holding me accountable"> No one holding me accountable</label>
-            </div>
-          </fieldset>
-          <fieldset class="q" id="field-relief"><legend>3. What would relief look like?</legend>
-            <div class="field">
-              <label for="survey-relief">What would have to change for this to feel handled?</label>
-              <input id="survey-relief" name="relief" type="text" maxlength="300">
-            </div>
-          </fieldset>
-          <fieldset class="q" id="field-fulfillment"><legend>4. Where do you go now when you need help with this? (pick all that apply)</legend>
-            <div id="fulfillment-options">
-              <label class="choice"><input type="checkbox" name="fulfillment" value="Big-box gym"> Big-box gym</label>
-              <label class="choice"><input type="checkbox" name="fulfillment" value="Local gym or studio"> Local gym or studio</label>
-              <label class="choice"><input type="checkbox" name="fulfillment" value="Personal trainer"> Personal trainer</label>
-              <label class="choice"><input type="checkbox" name="fulfillment" value="Apps and videos at home"> Apps and videos at home</label>
-              <label class="choice"><input type="checkbox" name="fulfillment" value="Nowhere yet — that's the problem"> Nowhere yet — that's the problem</label>
-            </div>
-          </fieldset>
-          <fieldset class="q" id="field-last-paid"><legend>5. When did you last pay for help with this?</legend>
-            <label class="choice"><input type="radio" name="last_paid" value="In the last 90 days" required> In the last 90 days</label>
-            <label class="choice"><input type="radio" name="last_paid" value="In the last year"> In the last year</label>
-            <label class="choice"><input type="radio" name="last_paid" value="Over a year ago"> Over a year ago</label>
-            <label class="choice"><input type="radio" name="last_paid" value="Never paid for help with this"> Never paid for help with this</label>
-          </fieldset>
-          <fieldset class="q" id="field-spend"><legend>And roughly what does it cost you? (optional)</legend>
-            <label class="choice"><input type="radio" name="spend" value="Under $50 a month"> Under $50 a month</label>
-            <label class="choice"><input type="radio" name="spend" value="$50–$150 a month"> $50–$150 a month</label>
-            <label class="choice"><input type="radio" name="spend" value="$150–$500 a month"> $150–$500 a month</label>
-            <label class="choice"><input type="radio" name="spend" value="Over $500 a month"> Over $500 a month</label>
-            <label class="choice"><input type="radio" name="spend" value="One-time payments only"> One-time payments only</label>
-          </fieldset>
+          <div id="survey-questions"></div>
           <fieldset id="capture-set">
             <legend>Where do your free Assessment and RPA go?</legend>
             <div class="field">
