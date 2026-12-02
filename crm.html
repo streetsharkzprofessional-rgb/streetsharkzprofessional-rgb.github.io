@@ -82,10 +82,14 @@
 
         <div class="call-actions">
           <button id="btnCall" class="btn btn-call" type="button">📞 CALL — open Google Voice</button>
+          <button id="btnText" class="btn btn-text" type="button">✉ TEXT — open Google Voice</button>
+          <button id="btnTextSent" class="btn btn-ghost" type="button" hidden>Mark text sent ✓</button>
           <a id="telFallback" class="btn btn-ghost" href="#">tel: fallback</a>
           <div class="timer" id="callTimer">00:00</div>
+          <button id="btnTimerCancel" class="btn-timer-x" type="button" title="Stop the timer — the dial is already logged" hidden>✕</button>
+          <span class="timer-for" id="timerFor"></span>
         </div>
-        <p class="hint">CALL opens Google Voice in a new tab with the number loaded and ready — just press call. Sign in with your Google account first; the number is also copied as a backup.</p>
+        <p class="hint">CALL opens Google Voice in a new tab with the number loaded and ready — just press call. The dial logs itself the moment you click, and the timer runs against this contact until you log the outcome (the duration stamps onto the log) or stop it with ✕. TEXT queues the info text, copies it, and opens Voice messages — paste, send, then mark it sent here or in the Outbox. Sign in with your Google account first; the number is also copied as a backup.</p>
 
         <div class="logcard" id="logCard" hidden>
           <h2>Log the outcome</h2>
