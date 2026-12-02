@@ -19,54 +19,56 @@
       "label": "Opener",
       "status": "DRAFT",
       "lines": [
-        "I'd like to put buyers in front of your business — that's the whole reason for my call.",
-        "Deuce Skywalker, Street Sharkz Professional. We collect buyers for sellers: we survey real buyers in Camden County, in your line of work, and build packs of qualified people who already said what they need, what they'd pay, and who they're using now.",
-        "I called you because your business fits the profile of who those buyers end up choosing.",
-        "One question, and I'll get out of your way: when somebody in your town needs what you do and doesn't call you — do you know where they went?",
-        "PILLAR ANGLES — NUTRITION: 'When a client finishes a plan with you, where do they go for the next one — back to you, or do they drift?'",
-        "FITNESS: 'When a member goes quiet, do you find out why — or do they just disappear?'",
-        "MIND: 'When someone reaches out once and never books — do you ever learn what they chose instead?'",
-        "CAREER: 'When a client finds a candidate or a job without you — do you know who they used?'",
-        "MONEY: 'When tax season ends, do your clients stay all year — or do you only hear from them when something is wrong?'"
+        "STANCE: First 4 seconds decide it — name, company, reason, zero filler. Bottled enthusiasm: certain, unhurried, curious. When they push back, slow down and drop your pitch. Agree first, always.",
+        "Hey [Name], this is just Deuce — Street Sharkz Professional. [Say the personalized opener in this contact's notes — it's built for their business.]",
+        "I'm not even sure it fits your shop yet — that's what the call's for. What are you doing right now to bring in new buyers, just so I understand?",
+        "[LISTEN. Do not pitch. Their answer is the map.]",
+        "CONSEQUENCE: And when somebody asks about your work and doesn't buy — where do they end up going? … What's that costing you in a month, roughly?",
+        "NUTRITION: 'What are you doing now to keep clients after the first plan ends? … When they drift, where do they drift to?'",
+        "FITNESS: 'When a member goes quiet, do you ever find out why — or do they just disappear? What happens if that leak runs another six months?'",
+        "MIND: 'When someone reaches out once and never books, what do you think they chose instead? What's one empty slot a week worth across a year?'",
+        "CAREER: 'When a placement goes to another firm, do you know which one — and what would a flow of people who already said they're ready to move do to your board?'",
+        "MONEY: 'What brings new clients in outside tax season? … What would it change if buyers arrived already knowing what they need?'"
       ]
     },
     "lead-engine": {
       "label": "Lead Engine",
       "status": "DRAFT",
       "lines": [
-        "Straight answer: we run short surveys with buyers in your market — five questions. What they need, what's not working, who they use now, what they'd pay. [STAT SLOT: quote a survey stat only when the sheet holds 30+ answers for that pillar + territory.]",
-        "That data tells us who is ready to buy, and it builds the packs we sell — qualified buyers, not names scraped off the internet. Businesses that fit the profile get the first look; partners get the introductions.",
-        "The Starter is $50, one time: qualified prospects in your trade and territory, verified before they reach you. Nothing unverified goes into a pack — my name is riding on it.",
-        "Proof: a solar seller in our network worked a pack like this and closed four prospects — over $1,300 in commission. Individual result. Not a guarantee of earnings.",
-        "Two ways in, your choice: the Starter today, or the partner call and we map where you fit."
+        "Straight answer: we run the Buyer Survey in Camden County. Five questions to real buyers in your line of work — what they need, what's not working, who they use now, what they'd pay. [STAT SLOT: quote a stat only at 30+ answers for the pillar + territory.]",
+        "Two things come out of it: we know who is ready to buy because they told us, and we build packs from those answers — qualified buyers, verified one by one. Not a list. Nobody scraped anything.",
+        "The pack is built for what you sell, in your hands in 24 hours, nothing for you to set up. Nothing unverified carries my name — emails come off the business's own pages, numbers checked twice.",
+        "Proof: Raheem Medley, solar, in our network — worked a pack built this way, closed four prospects, over $1,300 in commission. Individual result. Not a guarantee of earnings.",
+        "ASSUMPTIVE CLOSE: 'I'll build your Starter for [town] — you want it aimed at [their specialty] first, or the whole trade?' Yes either way → '$50, one time, in your hands in 24 hours' + the Starter link from the payment panel. Hesitation → loop, never discount (Objections tab)."
       ]
     },
     "assessment": {
       "label": "Assessment",
       "status": "DRAFT",
       "lines": [
-        "I'd like your honest answers — five questions, two minutes. We're surveying buyers in Camden County: what you need, what's not working, who you use now, what you'd pay.",
-        "Your answers come with a free Sharked Up Assessment and one revenue-producing action, built from what you said. No list, no spam.",
-        "The survey: streetsharkz.com/survey.html — there's one for every pillar and every angle."
+        "I'd like two minutes of your honesty. We run the Buyer Survey in Camden County — five questions: what you need, what's not working, who you use now, what you'd pay.",
+        "Your answers come back as a free Sharked Up Assessment and one revenue-producing action, built from what you said. Not a template. Yours.",
+        "The survey: streetsharkz.com/survey.html — one for every pillar and every angle."
       ]
     },
     "conversion-fix": {
       "label": "Partner Call",
       "status": "DRAFT",
       "lines": [
-        "I'd like to get you on a fifteen-minute partner call. No pitch deck, no pressure — we look at your market, your pillar, and whether the buyers we're collecting belong in front of you. If they don't, I'll tell you that on the call.",
-        "The booking page is the application — name, email, phone — and we take it from there: https://calendar.app.google/C9zms9LnRgcdg1TR8"
+        "If you'd rather see the survey data for your pillar before you spend anything, take the partner call — fifteen minutes, we map where you fit, and if the buyers don't belong in front of you, I'll tell you that on the call.",
+        "The booking page is the application — name, email, phone: https://calendar.app.google/C9zms9LnRgcdg1TR8"
       ]
     },
     "objections": {
       "label": "Objections",
       "status": "DRAFT",
       "lines": [
-        "NOT INTERESTED — 'Fair. One thing before I go: the buyers in your market are answering either way. I'd rather your name be in front of them than your competitor's. If I send you what they're saying, free, will you at least read it?'",
-        "ALREADY GET CLIENTS — 'Good — that's who this works for. This is about the ones who asked about your business and didn't buy. Do you know where they went? That's the leak we plug.'",
-        "SEND ME INFO — 'Done — where's the best email? You'll get the short version today, and I'll call you on the day we set to hear what you thought.'",
-        "HOW MUCH — 'The Starter is $50, one time — qualified prospects in your trade and territory, verified before they reach you. The survey data and introductions ride with the partner call; we map the tier there.'",
-        "BAD TIME — 'You got it. Give me a day and a time that's yours, and I'll be exact.' [Set the follow-up in the desk before hanging up.]",
+        "NOT INTERESTED — 'You're right, and I get it — most of the people we do business with started out not interested. The purpose of the call is just so that when you are interested, I get a shot. The buyers in your market are answering either way; I'd rather your name be in front of them. Fair enough?'",
+        "SEND ME INFO — 'Yeah, I can do that for sure. Just so I put together the right information for you — what exactly are you looking for?' [Let them specify.] 'Done. Best email? You'll have it today, and I'll call you [day] to hear what you thought. Fair?'",
+        "ALREADY GET CLIENTS — 'Totally understood — that's exactly who this works for. This is the ones who asked about your business and didn't buy. Do you know where they went? That's the leak the survey finds.'",
+        "PRICE — 'I understand how you feel. A seller in our network felt the same — what he found was the pack paid for itself on the first close: four closes, $1,300-plus off a $50 Starter. It's worth what it does, not what it costs.'",
+        "BURNED BEFORE — [Slow down, lower your voice.] 'Sounds like somebody sold you names and called them leads.' [Silence.] 'That's why we survey first and verify everything. Check it with a $50 Starter, not with your trust.'",
+        "BAD TIME — 'You're right, no problem at all. Give me a day and a time that's yours and I'll be exact.' [Set the follow-up in the desk before the call ends.]",
         "WHERE'D YOU GET MY NUMBER — 'Off your own page. We only work with what's printed publicly, and we only call businesses that fit the profile. Yours does.'"
       ]
     },
@@ -74,8 +76,8 @@
       "label": "Voicemail Drop",
       "status": "DRAFT",
       "lines": [
-        "I'd like to put buyers in front of your business. Deuce Skywalker, Street Sharkz Professional — we collect buyers for sellers, surveyed right here in Camden County, in your line of work. Your business fits the profile.",
-        "My number is 862-310-0775. I'll try you again — or the short version is at streetsharkz.com. Stay sharked UP."
+        "Hey [Name], just Deuce — Street Sharkz Professional. We're surveying buyers in Camden County in your line of work, and your business keeps fitting the profile of who they choose. I'd like to show you what they're saying.",
+        "862-310-0775 — or streetsharkz.com. Stay sharked UP."
       ]
     }
   };
@@ -342,9 +344,8 @@
   }
 
   function composeInfoText(c, kind) {
-    return "Deuce Skywalker, Street Sharkz Professional. I'd like to put buyers in front of " + (c.business || "your business") + " — " +
-      "we survey buyers in Camden County in your line of work and build qualified packs from their answers. Starter is $50: https://buy.stripe.com/3cI5kE0xQadTesw9iE7kc0f " +
-      "or grab a 15-min call: https://calendar.app.google/C9zms9LnRgcdg1TR8 — Street Sharkz";
+    return "Hey, just Deuce — Street Sharkz Professional. As promised: we run the Buyer Survey in Camden County in your line of work and build verified packs from the answers. " +
+      "Starter $50: https://buy.stripe.com/3cI5kE0xQadTesw9iE7kc0f — partner call: https://calendar.app.google/C9zms9LnRgcdg1TR8 I'll follow up to hear what you thought. — Street Sharkz";
   }
 
   function queueOutbox(c, source) {
