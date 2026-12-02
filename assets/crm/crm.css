@@ -58,6 +58,11 @@ h2 { font-size: 1rem; letter-spacing: .06em; text-transform: uppercase; color: #
 .btn-solid { background: #c7cfd9; color: #0b1e38; font-weight: 700; border-color: #c7cfd9; }
 .btn-ghost { background: transparent; }
 .timer { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #c7cfd9; }
+.timer.live { color: #9fd3ab; }
+.btn-text { background: #233d5c; font-weight: 600; }
+.btn-timer-x { background: transparent; border: 1px solid #3c4c61; color: #c7cfd9; border-radius: 999px; width: 1.7rem; height: 1.7rem; line-height: 1; padding: 0; cursor: pointer; font-size: .85rem; }
+.btn-timer-x:hover { border-color: #b0483e; color: #ff9d94; }
+.timer-for { color: #8d97a5; font-size: .8rem; }
 .hint { color: #8d97a5; font-size: .82rem; }
 
 .logcard { margin-top: 1rem; border-top: 1px solid #3c4c61; padding-top: .8rem; }
