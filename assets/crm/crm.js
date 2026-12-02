@@ -19,53 +19,63 @@
       "label": "Opener",
       "status": "DRAFT",
       "lines": [
-        "I'd like to put buyers in front of your business — that's why I'm calling.",
-        "Deuce Skywalker, Street Sharkz Professional. We collect buyers for sellers: real, qualified, pre-prospected leads in [territory], built for what you sell.",
-        "One question: when someone asks about your work and doesn't buy — do you know where they went?",
-        "Sixty seconds and I'll show you exactly how it works."
+        "I'd like to put buyers in front of your business — that's the whole reason for my call.",
+        "Deuce Skywalker, Street Sharkz Professional. We collect buyers for sellers: we survey real buyers in Camden County, in your line of work, and build packs of qualified people who already said what they need, what they'd pay, and who they're using now.",
+        "I called you because your business fits the profile of who those buyers end up choosing.",
+        "One question, and I'll get out of your way: when somebody in your town needs what you do and doesn't call you — do you know where they went?",
+        "PILLAR ANGLES — NUTRITION: 'When a client finishes a plan with you, where do they go for the next one — back to you, or do they drift?'",
+        "FITNESS: 'When a member goes quiet, do you find out why — or do they just disappear?'",
+        "MIND: 'When someone reaches out once and never books — do you ever learn what they chose instead?'",
+        "CAREER: 'When a client finds a candidate or a job without you — do you know who they used?'",
+        "MONEY: 'When tax season ends, do your clients stay all year — or do you only hear from them when something is wrong?'"
       ]
     },
     "lead-engine": {
       "label": "Lead Engine",
       "status": "DRAFT",
       "lines": [
-        "Here's the offer, plain: 25 qualified prospects in your territory — real businesses, verified one by one, prospected for what you sell — delivered in 24 hours.",
-        "Raheem Medley at Victoryline Solar ran a 25 pack and closed four — over $1,300 in commission. Individual result, not a guarantee of earnings.",
-        "The Starter is $50. I'd like to build yours today — say the word and it starts."
+        "Straight answer: we run short surveys with buyers in your market — five questions. What they need, what's not working, who they use now, what they'd pay. [STAT SLOT: quote a survey stat only when the sheet holds 30+ answers for that pillar + territory.]",
+        "That data tells us who is ready to buy, and it builds the packs we sell — qualified buyers, not names scraped off the internet. Businesses that fit the profile get the first look; partners get the introductions.",
+        "The Starter is $50, one time: qualified prospects in your trade and territory, verified before they reach you. Nothing unverified goes into a pack — my name is riding on it.",
+        "Proof: a solar seller in our network worked a pack like this and closed four prospects — over $1,300 in commission. Individual result. Not a guarantee of earnings.",
+        "Two ways in, your choice: the Starter today, or the partner call and we map where you fit."
       ]
     },
     "assessment": {
       "label": "Assessment",
       "status": "DRAFT",
       "lines": [
-        "I'd like to start you free: the Sharked Up Assessment maps your operation across five pillars — hydration, nutrition, fitness, mind, economics — and shows exactly where the leak is.",
-        "Two minutes, no cost, and the report is yours either way. Then you decide what to fix first."
+        "I'd like your honest answers — five questions, two minutes. We're surveying buyers in Camden County: what you need, what's not working, who you use now, what you'd pay.",
+        "Your answers come with a free Sharked Up Assessment and one revenue-producing action, built from what you said. No list, no spam.",
+        "The survey: streetsharkz.com/survey.html — there's one for every pillar and every angle."
       ]
     },
     "conversion-fix": {
-      "label": "Conversion Fix",
+      "label": "Partner Call",
       "status": "DRAFT",
       "lines": [
-        "I'd like to look at one thing with you: the path between someone finding you and someone buying. That's usually where the money leaks — not in your work.",
-        "The Client Conversion Fix walks that path and repairs the break, starting with what your inquiries see in the first sixty seconds."
+        "I'd like to get you on a fifteen-minute partner call. No pitch deck, no pressure — we look at your market, your pillar, and whether the buyers we're collecting belong in front of you. If they don't, I'll tell you that on the call.",
+        "The booking page is the application — name, email, phone — and we take it from there: https://calendar.app.google/C9zms9LnRgcdg1TR8"
       ]
     },
     "objections": {
       "label": "Objections",
       "status": "DRAFT",
       "lines": [
-        "PRICE — 'I hear you. That's why the Starter is $50 and not $500 — one closed job from the pack pays for it many times over. Every prospect is verified before it ships; my name rides on it.'",
-        "SEND ME INFO — 'Done. I'll send it to the address you give me, and I'll call you Friday to walk it. Fair?'",
-        "NOT INTERESTED — 'Understood. One thing before I go: the Assessment is free and it maps where the leaks are. If the map ever matters, we're here.'",
-        "NO TIME — 'Then quick: $50, 25 verified prospects in your territory, in your hands in 24 hours. Say the word and it's built.'"
+        "NOT INTERESTED — 'Fair. One thing before I go: the buyers in your market are answering either way. I'd rather your name be in front of them than your competitor's. If I send you what they're saying, free, will you at least read it?'",
+        "ALREADY GET CLIENTS — 'Good — that's who this works for. This is about the ones who asked about your business and didn't buy. Do you know where they went? That's the leak we plug.'",
+        "SEND ME INFO — 'Done — where's the best email? You'll get the short version today, and I'll call you on the day we set to hear what you thought.'",
+        "HOW MUCH — 'The Starter is $50, one time — qualified prospects in your trade and territory, verified before they reach you. The survey data and introductions ride with the partner call; we map the tier there.'",
+        "BAD TIME — 'You got it. Give me a day and a time that's yours, and I'll be exact.' [Set the follow-up in the desk before hanging up.]",
+        "WHERE'D YOU GET MY NUMBER — 'Off your own page. We only work with what's printed publicly, and we only call businesses that fit the profile. Yours does.'"
       ]
     },
     "voicemail": {
       "label": "Voicemail Drop",
       "status": "DRAFT",
       "lines": [
-        "Deuce Skywalker, Street Sharkz Professional. I'd like to put buyers in front of [business] — we collect buyers for sellers: 25 qualified, verified prospects in [territory], $50, delivered in 24 hours.",
-        "Reach me at +1 862-310-0775. Stay Sharked Up."
+        "I'd like to put buyers in front of your business. Deuce Skywalker, Street Sharkz Professional — we collect buyers for sellers, surveyed right here in Camden County, in your line of work. Your business fits the profile.",
+        "My number is 862-310-0775. I'll try you again — or the short version is at streetsharkz.com. Stay sharked UP."
       ]
     }
   };
@@ -332,9 +342,9 @@
   }
 
   function composeInfoText(c, kind) {
-    return "Deuce Skywalker, Street Sharkz Professional. I'd like to put buyers in front of your business — " +
-      "as promised, the Lead Engine Starter: 25 qualified prospects in your territory, verified, delivered in 24 hours, $50: https://buy.stripe.com/3cI5kE0xQadTesw9iE7kc0f " +
-      "Raheem Medley ran a 25 pack and closed four ($1,300+ commission; individual result, not a guarantee). Reply here and we build yours. — Street Sharkz";
+    return "Deuce Skywalker, Street Sharkz Professional. I'd like to put buyers in front of " + (c.business || "your business") + " — " +
+      "we survey buyers in Camden County in your line of work and build qualified packs from their answers. Starter is $50: https://buy.stripe.com/3cI5kE0xQadTesw9iE7kc0f " +
+      "or grab a 15-min call: https://calendar.app.google/C9zms9LnRgcdg1TR8 — Street Sharkz";
   }
 
   function queueOutbox(c, source) {
