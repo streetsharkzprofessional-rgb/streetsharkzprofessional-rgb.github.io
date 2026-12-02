@@ -113,7 +113,7 @@
   var state = {
     idx: 0, points: 0, streak: 0, bestStreak: 0, worked: 0,
     counts: {}, log: [], notes: {}, outcome: null, followUp: null, outbox: [],
-    timerSec: 0, timerId: null, callStartedAt: null
+    timerSec: 0, timerId: null, callStartedAt: null, timerContact: null, lastTextIdx: null
   };
   OUTCOMES.forEach(function (o) { state.counts[o.k] = 0; });
 
@@ -175,7 +175,7 @@
 
   /* ---------------- views ---------------- */
   function showSignin(message) {
-    stopTimer();
+    clearCallTimer();
     $("deckView").hidden = true;
     $("signinView").hidden = false;
     if (message) say(message);
@@ -304,8 +304,12 @@
 
   function renderCall() {
     var c = queueContacts[state.idx];
-    stopTimer();
+    // The call timer is NOT stopped here: it is bound to the contact it was
+    // started for (state.timerContact) and keeps running across cards until
+    // that contact's outcome is logged or the timer is cancelled with ✕.
     state.outcome = null; state.followUp = null;
+    $("btnTextSent").hidden = true; state.lastTextIdx = null;
+    updateTimerChrome();
     document.querySelectorAll(".tile").forEach(function (t) { t.classList.remove("sel"); });
     document.querySelectorAll("#followChips button").forEach(function (b) { b.classList.remove("sel"); });
     $("fuDate").hidden = true;
@@ -402,6 +406,29 @@
     postLog({ type: "outbox_sent", queued_at: e.queued_at, phone: e.phone });
   }
 
+  // Per-card TEXT: queue the contact's info text (the Outbox entry is the
+  // record), copy it, and open Google Voice messages. Marking sent runs
+  // markOutboxSent — the exact code path the Outbox panel's button uses.
+  // If the clipboard refuses, the text lands in the script panel so it can
+  // be copied by hand — never a silent failure.
+  function showTextFallback(text) {
+    $("scriptBody").innerHTML = '<div class="draft">CLIPBOARD BLOCKED — COPY THIS TEXT BY HAND, THEN PASTE IT IN GOOGLE VOICE (pick any script tab to bring the scripts back)</div><p>' + text + "</p>";
+  }
+  function textCurrentCard() {
+    var c = queueContacts[state.idx]; if (!c) return;
+    if (!c.phone) { alert("No phone on file for " + c.business + " — nothing to text."); return; }
+    var entry = queueOutbox(c, "card");
+    state.lastTextIdx = state.outbox.indexOf(entry);
+    var smsUrl = (S.dialer_route === "google-voice") ? "https://voice.google.com/u/0/messages" : (S.dialer_url || "");
+    window.open(smsUrl, "_blank");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(entry.message).catch(function () { showTextFallback(entry.message); });
+    } else {
+      showTextFallback(entry.message);
+    }
+    $("btnTextSent").hidden = false;
+  }
+
   function renderTasks() {
     $("taskList").innerHTML = (D.tasks || []).map(function (t) {
       return '<li><span class="tdue">' + t.due + "</span> — " + t.contact + ": " + t.task + "</li>";
@@ -444,17 +471,47 @@
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(function () {}); }
   }
 
-  function startTimer() {
-    stopTimer(); state.timerSec = 0; state.callStartedAt = new Date();
+  function fmtDuration(sec) { // "3:42" — the shape that rides the log notes
+    return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  }
+  function fmtClock(sec) { // "03:42" — the on-card timer display
+    return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+  }
+
+  // The timer belongs to a contact, not to the card on screen. It starts on
+  // CALL, survives queue navigation, and ends only when that contact's
+  // outcome is logged (duration stamps onto the log) or the Captain cancels
+  // it with the ✕ beside the timer — cancelling logs nothing extra; the
+  // dial activity from the CALL click already stands.
+  function startCallTimer(business) {
+    stopTimer();
+    state.timerSec = 0; state.callStartedAt = new Date(); state.timerContact = business;
     $("callTimer").textContent = "00:00";
     state.timerId = setInterval(function () {
       state.timerSec++;
-      var m = String(Math.floor(state.timerSec / 60)).padStart(2, "0");
-      var s = String(state.timerSec % 60).padStart(2, "0");
-      $("callTimer").textContent = m + ":" + s;
+      $("callTimer").textContent = fmtClock(state.timerSec);
     }, 1000);
+    updateTimerChrome();
   }
   function stopTimer() { if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } }
+  function clearCallTimer() {
+    stopTimer();
+    state.timerSec = 0; state.callStartedAt = null; state.timerContact = null;
+    $("callTimer").textContent = "00:00";
+    updateTimerChrome();
+  }
+  function updateTimerChrome() {
+    var running = !!state.timerId;
+    var x = $("btnTimerCancel"); if (x) x.hidden = !running;
+    var t = $("callTimer");
+    if (t) { if (running) t.classList.add("live"); else t.classList.remove("live"); }
+    var cur = queueContacts[state.idx];
+    var label = "";
+    if (running && state.timerContact && (!cur || cur.business !== state.timerContact)) {
+      label = "timing: " + state.timerContact;
+    }
+    var f = $("timerFor"); if (f) f.textContent = label;
+  }
 
   function addDays(days) {
     var d = new Date(); d.setDate(d.getDate() + days);
@@ -546,7 +603,20 @@
     var digits = c.phone.replace(/\D/g, ""); if (digits.length === 10) { digits = "1" + digits; }
     var callUrl = (S.dialer_route === "google-voice") ? ("https://voice.google.com/u/0/calls?a=nc,%2B" + digits) : (S.dialer_url || "");
     window.open(callUrl, "_blank");
-    startTimer();
+    // The dial is on the record the moment CALL is clicked — the attempt
+    // stands even if the outcome never gets logged. Rides the engine's
+    // "activity" type with activityType "dial"; the engine stamps the
+    // actor + timestamp server-side from the pass.
+    postLog({
+      type: "activity", activityType: "dial", contact: c.business,
+      outcome: "Dialed", note: "Dialed from the desk — Google Voice opened."
+    });
+    state.log.push({
+      timestamp: new Date().toISOString(), contact: c.business, type: "dial",
+      outcome: "Dialed", points: 0, durationSec: 0, note: "",
+      actor: (D.user && D.user.name) || ""
+    });
+    startCallTimer(c.business);
     $("logCard").hidden = false;
     $("logCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
@@ -560,9 +630,19 @@
     if (state.streak > state.bestStreak) state.bestStreak = state.streak;
     var fu = resolveFollowUp(state.followUp);
     var note = $("callNotes").value || "";
+    // A timer running against THIS contact stamps its duration onto the
+    // log (session entry + workbook note) and clears. A timer running
+    // against another contact is left running, untouched.
+    var durSec = 0;
+    if (state.timerContact && state.timerContact === c.business) {
+      durSec = state.timerSec;
+      var durLine = "Call duration " + fmtDuration(durSec);
+      note = note ? note + " · " + durLine : durLine;
+      clearCallTimer();
+    }
     var entry = {
       timestamp: new Date().toISOString(), contact: c.business, type: "call",
-      outcome: o.k, points: o.pts, durationSec: state.timerSec,
+      outcome: o.k, points: o.pts, durationSec: durSec,
       note: note || c.lastOutcome || "",
       followUp: fu, actor: (D.user && D.user.name) || ""
     };
@@ -592,6 +672,16 @@
     renderCall();
   });
   $("btnSkip").addEventListener("click", function () { state.idx++; renderCall(); });
+
+  $("btnText").addEventListener("click", function () { textCurrentCard(); });
+  $("btnTextSent").addEventListener("click", function () {
+    if (state.lastTextIdx == null) return;
+    var e = state.outbox[state.lastTextIdx];
+    if (e && e.status === "QUEUED") markOutboxSent(state.lastTextIdx);
+    state.lastTextIdx = null;
+    $("btnTextSent").hidden = true;
+  });
+  $("btnTimerCancel").addEventListener("click", function () { clearCallTimer(); });
 
   $("btnComposeText").addEventListener("click", function () {
     var c = queueContacts[state.idx]; if (!c) return;
