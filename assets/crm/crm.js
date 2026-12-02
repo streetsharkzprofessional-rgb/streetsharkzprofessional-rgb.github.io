@@ -251,7 +251,7 @@
 
       $("userName").textContent = (D.user && D.user.name) || (session.user && session.user.name) || "Team";
       $("userRole").textContent = (D.user && D.user.role) || (session.user && session.user.role) || "";
-      $("outboxProvider").textContent = "provider: " + (S.sms_provider || "manual") + " (setting) · texts send assisted from TextNow";
+      $("outboxProvider").textContent = "provider: " + (S.sms_provider || "manual") + " (setting) · texts send assisted from Google Voice";
       $("signinView").hidden = true;
       $("deckView").hidden = false;
       syncNote(greeting || "");
@@ -359,7 +359,7 @@
       var e = p.e;
       var actions = "";
       if (e.status === "QUEUED") {
-        actions = '<div class="oactions"><button type="button" data-send="' + p.i + '">Send via TextNow</button>' +
+        actions = '<div class="oactions"><button type="button" data-send="' + p.i + '">Send via Google Voice</button>' +
           '<button type="button" data-sent="' + p.i + '">Mark sent</button></div>';
       }
       return '<div class="orow"><div class="ohead"><b>' + e.contact + "</b> · " + e.phone +
@@ -378,7 +378,8 @@
     var e = state.outbox[i];
     if (!e) return;
     if (navigator.clipboard) { navigator.clipboard.writeText(e.message); }
-    window.open((S.dialer_url || "https://www.textnow.com/messaging"), "_blank");
+    var smsUrl = (S.dialer_route === "google-voice") ? "https://voice.google.com/u/0/messages" : (S.dialer_url || "");
+    window.open(smsUrl, "_blank");
   }
 
   function markOutboxSent(i) {
@@ -531,7 +532,9 @@
   $("btnCall").addEventListener("click", function () {
     var c = queueContacts[state.idx]; if (!c || !c.phone) return;
     copyText(c.phone.replace(/[^+\d]/g, ""));
-    window.open(S.dialer_url || "https://www.textnow.com/messaging", "_blank");
+    var digits = c.phone.replace(/\D/g, ""); if (digits.length === 10) { digits = "1" + digits; }
+    var callUrl = (S.dialer_route === "google-voice") ? ("https://voice.google.com/u/0/calls?a=nc,%2B" + digits) : (S.dialer_url || "");
+    window.open(callUrl, "_blank");
     startTimer();
     $("logCard").hidden = false;
     $("logCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
