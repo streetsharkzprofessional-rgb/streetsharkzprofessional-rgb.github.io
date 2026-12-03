@@ -16,12 +16,12 @@
   })();
   </script>
   <title>The Crew Deck — Street Sharkz Professional</title>
-  <meta name="description" content="The Crew Deck — the free Street Sharkz community deck. The crew wire, the big screen, daily work across the five pillars, and the craft of narrative control.">
+  <meta name="description" content="The Crew Deck — the members-only community deck of Street Sharkz Professional. The crew wire, the big screen across all five pillars, and the daily work of the crew.">
   <link rel="canonical" href="https://www.streetsharkz.com/crew">
   <meta property="og:site_name" content="Street Sharkz Professional">
   <meta property="og:type" content="website">
   <meta property="og:title" content="The Crew Deck — Street Sharkz Professional">
-  <meta property="og:description" content="The Crew Deck — the free Street Sharkz community deck. The crew wire, the big screen, daily work across the five pillars, and the craft of narrative control.">
+  <meta property="og:description" content="The Crew Deck — the members-only community deck of Street Sharkz Professional. The crew wire, the big screen across all five pillars, and the daily work of the crew.">
   <meta property="og:url" content="https://www.streetsharkz.com/crew">
   <meta property="og:image" content="https://www.streetsharkz.com/assets/img/og/room.jpg">
   <meta property="og:image:alt" content="Street Sharkz Professional">
@@ -56,16 +56,178 @@
     .wire.is-locked { position: static; }
     .page-room .room-actions { flex-wrap: wrap; }
     #crew-greet { color: var(--silver-2); }
+
+    /* ——— CREW DECK PREMIUM (preview 2026-12-02) ———
+       Reskin only: every rule is scoped to body.crew-premium and styles
+       existing classes plus the new .doorway / .standing / .channels blocks.
+       No engine or JS hook changes live in this block. */
+    body.crew-premium {
+      background:
+        radial-gradient(1100px 520px at 50% -8%, rgba(87, 199, 227, 0.028), transparent 55%),
+        linear-gradient(180deg, #04070d 0%, #060d17 46%, #04070d 100%);
+    }
+    body.crew-premium::before { background: linear-gradient(90deg, transparent, rgba(217, 225, 233, 0.55), transparent); }
+
+    /* The door — the gate reads as a members-only entrance, not a form. */
+    .crew-premium .crew-join.section { padding: 2.6rem 0 1.4rem; }
+    .crew-premium .crew-join .narrow {
+      border: 1px solid rgba(199, 208, 217, 0.26);
+      background: linear-gradient(180deg, rgba(16, 32, 51, 0.5), rgba(5, 11, 20, 0.28));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 2.4rem clamp(1.25rem, 4.5vw, 2.75rem) 2rem;
+    }
+    .crew-premium .doorway { text-align: center; margin-bottom: 1.6rem; }
+    .crew-premium .doorway-crest {
+      width: 76px; height: 76px; object-fit: cover;
+      border-radius: 50%;
+      border: 1px solid rgba(217, 225, 233, 0.6);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .crew-premium .doorway-plate {
+      margin-top: 0.9rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--silver-2);
+    }
+    .crew-premium .doorway-rule {
+      width: 64px; height: 1px; margin: 1rem auto 0;
+      background: linear-gradient(90deg, transparent, var(--silver-2), transparent);
+    }
+    .crew-premium .crew-join .eyebrow { justify-content: center; }
+    .crew-premium .crew-join h2 { text-align: center; margin-inline: auto; }
+    .crew-premium .crew-join .lede-left { margin-inline: auto; text-align: center; }
+    .crew-premium .doorway-path { text-align: center; margin-inline: auto; max-width: 58ch; }
+    .crew-premium .crew-join .cta-row { justify-content: center; }
+    .crew-premium .crew-join .screen { margin-inline: auto; }
+    .crew-premium .crew-join .fine { text-align: center; margin-inline: auto; }
+    .crew-premium .gate { margin-top: 1.75rem; }
+
+    /* The room bar — quieter, with a hairline under it. */
+    .crew-premium .room-bar {
+      margin-top: 2rem;
+      padding-bottom: 1.4rem;
+      border-bottom: 1px solid rgba(199, 208, 217, 0.14);
+    }
+    .crew-premium .room-bar h1 { letter-spacing: 0.09em; }
+    .crew-premium #crew-greet { font-family: var(--display); letter-spacing: 0.03em; font-size: 1.05rem; }
+
+    /* Standing — the rank ladder, shown to every member on entry. */
+    .crew-premium .standing {
+      width: min(1120px, calc(100% - 2rem));
+      margin: 1.5rem auto 0;
+    }
+    .crew-premium .standing-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--silver-2);
+    }
+    .crew-premium .standing-rail {
+      display: flex; flex-wrap: wrap;
+      margin-top: 0.8rem;
+      border: 1px solid rgba(199, 208, 217, 0.18);
+      background: rgba(10, 22, 34, 0.42);
+    }
+    .crew-premium .standing-rail li {
+      flex: 1 1 7.5rem;
+      padding: 0.8rem 0.9rem;
+      border-left: 1px solid rgba(199, 208, 217, 0.12);
+    }
+    .crew-premium .standing-rail li:first-child { border-left: 0; }
+    .crew-premium .standing-rail .rank {
+      display: block;
+      font-family: var(--display);
+      font-size: 0.92rem;
+      letter-spacing: 0.05em;
+      color: var(--silver-2);
+    }
+    .crew-premium .standing-rail .days {
+      display: block;
+      margin-top: 0.2rem;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--steel);
+    }
+    .crew-premium .standing-note { margin-top: 0.7rem; color: var(--silver); font-size: 0.92rem; }
+
+    /* The wire — darker and quieter at the top of the room. */
+    .crew-premium .wire { background: #04070d; border-bottom-color: rgba(199, 208, 217, 0.22); }
+    .crew-premium .wire-label { letter-spacing: 0.26em; }
+
+    /* The screen — framed like the room's one big window. */
+    .crew-premium .broadcast-link {
+      border-color: rgba(217, 225, 233, 0.5);
+      border-radius: 10px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+    }
+    .crew-premium .screen-title { font-size: 1.15rem; letter-spacing: 0.05em; }
+
+    /* Five channels — the pillar mix, presented as the room's channels. */
+    .crew-premium .channels {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin-top: 1.8rem;
+    }
+    .crew-premium .channel {
+      border: 1px solid rgba(199, 208, 217, 0.2);
+      background: rgba(10, 22, 34, 0.42);
+      padding: 1.05rem 1rem 0.95rem;
+      min-width: 0;
+    }
+    .crew-premium .channel-no {
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--steel);
+    }
+    .crew-premium .channel h3 {
+      font-family: var(--display);
+      font-size: 1.02rem;
+      letter-spacing: 0.04em;
+      color: var(--silver-2);
+      margin-top: 0.45rem;
+    }
+    .crew-premium .channel p { margin-top: 0.5rem; color: var(--silver); font-size: 0.88rem; line-height: 1.55; }
+
+    /* The daily work — pillar cards sit quieter, with more air. */
+    .crew-premium .pillar {
+      background: rgba(10, 22, 34, 0.42);
+      border-color: rgba(199, 208, 217, 0.2);
+      padding: 1.35rem 1.25rem;
+    }
+    .crew-premium .clip-card { margin-top: 2.2rem; }
+
+    @media (max-width: 1020px) {
+      .crew-premium .channels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .crew-premium .channel:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      .crew-premium .channels { grid-template-columns: 1fr; }
+      .crew-premium .standing-rail li { flex-basis: 6.4rem; }
+      .crew-premium .crew-join .narrow { padding-top: 1.9rem; }
+    }
   </style>
 </head>
-<body class="page-room" data-page="crew">
+<body class="page-room crew-premium" data-page="crew">
   <a class="skip" href="#main">Skip to the deck</a>
   <section class="section crew-join" id="crew-join">
     <div class="narrow">
+      <div class="doorway">
+        <img class="doorway-crest" src="assets/img/ss-hex-logo-official.jpg" alt="Street Sharkz Professional" width="76" height="76">
+        <p class="doorway-plate">Members only</p>
+        <div class="doorway-rule" aria-hidden="true"></div>
+      </div>
       <p class="eyebrow">The crew roll</p>
       <h2>Join the crew</h2>
-      <p class="lede-left">We keep the wire and the screen dark until you are on the roll. The daily work below stays on the deck for everyone.</p>
-      <p><strong>New here? The order is:</strong> 1 — <a href="assessment.html">take the free Assessment</a> &middot; 2 — join the crew here &middot; 3 — open the app, choose CREW FREE, and your free Pup Deck — water and five quiet minutes a day — is live. Premium whenever you are ready.</p>
+      <p class="lede-left">This room is for crew on the roll. The wire and the screen stay dark until your name is on it — inside are the five channels, the big screen, and the daily work, rolling for members. The daily work below stays on the deck for everyone.</p>
+      <p class="doorway-path"><strong>The order:</strong> 1 — <a href="assessment.html">take the free Assessment</a> &middot; 2 — join the crew here &middot; 3 — open the app, choose CREW FREE, and your Pup Deck is live: water and five quiet minutes a day. Premium whenever you are ready.</p>
           <div class="screen screen-phone" data-screen>
             <div class="still"><img src="assets/img/ss-hex-logo-480.webp" alt="" width="480" height="480"><p class="still-kicker">Watch first</p><p class="still-title">Inside the Crew Deck</p></div>
             <video muted loop playsinline preload="none" poster="assets/img/ss-hex-logo-480.webp"><source data-src="assets/video/demo-crew-deck.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="assets/video/demo-crew-deck.vtt" default></video>
@@ -161,7 +323,7 @@
   <main id="main">
     <div class="room-bar">
       <div>
-        <p class="eyebrow">Street Sharkz Professional · The free community deck</p>
+        <p class="eyebrow">Street Sharkz Professional · Members only</p>
         <h1>The Crew Deck</h1>
         <p class="lede-left">The wire and the screen open once you are crew. The daily work stays on the deck.</p>
         <p class="lede-left" id="crew-greet" hidden></p>
@@ -175,11 +337,26 @@
       </div>
     </div>
 
+    <div class="standing">
+      <p class="standing-label">Standing — the ladder every crew member climbs</p>
+      <ol class="standing-rail">
+        <li><span class="rank">Deckhand</span><span class="days">Day one</span></li>
+        <li><span class="rank">Rigger</span><span class="days">3 dive days</span></li>
+        <li><span class="rank">Lookout</span><span class="days">7 dive days</span></li>
+        <li><span class="rank">Bosun</span><span class="days">14 dive days</span></li>
+        <li><span class="rank">Navigator</span><span class="days">21 dive days</span></li>
+        <li><span class="rank">First Mate</span><span class="days">30 dive days</span></li>
+        <li><span class="rank">Captain</span><span class="days">45 dive days</span></li>
+        <li><span class="rank">Apex</span><span class="days">66 dive days</span></li>
+      </ol>
+      <p class="standing-note">Rank counts career dive days, logged in the app. The fin follows the living streak — miss a day and the shark goes hungry.</p>
+    </div>
+
     <section class="section" id="screen-section">
       <div class="wrap">
         <p class="eyebrow"><span>01</span> The wire &amp; the big screen</p>
-        <h2>Global intel, rolling</h2>
-        <p class="lede-left">The deck’s own wire and screen — wellness, mindfulness, and the craft of the work, with a light line of brand and business running through it. We open it for crew on the roll.</p>
+        <h2>The big screen — five channels</h2>
+        <p class="lede-left">The deck's own wire and screen carry all five pillars now: hydration, nutrition, fitness, mind, economics — one mix, rolling on the half hour. We open it for crew on the roll.</p>
         <div id="crew-screen-frame">
           <div class="broadcast-link">
             <div class="broadcast-art" aria-hidden="true"></div>
@@ -189,6 +366,33 @@
         <h3 class="screen-title" id="crew-screen-title">The screen is dark</h3>
         <p class="lede-left" id="crew-screen-note">Join the crew and the screen rolls with you. Until then it stays dark.</p>
         <p class="roll" id="crew-roll-line" hidden>The screen rolls on the half hour. Next roll <time id="crew-next-roll">—</time>.</p>
+        <div class="channels">
+          <article class="channel">
+            <p class="channel-no">Channel · 01</p>
+            <h3>Hydration</h3>
+            <p>The water channel. Intake, timing, and the count that starts every dive.</p>
+          </article>
+          <article class="channel">
+            <p class="channel-no">Channel · 02</p>
+            <h3>Nutrition</h3>
+            <p>The fuel channel. The meal decided before the day decides it for you.</p>
+          </article>
+          <article class="channel">
+            <p class="channel-no">Channel · 03</p>
+            <h3>Fitness</h3>
+            <p>The work channel. Training, recovery, and honest minutes, logged.</p>
+          </article>
+          <article class="channel">
+            <p class="channel-no">Channel · 04</p>
+            <h3>Mind</h3>
+            <p>The anchor channel. Focus, story, and the inner narrative, kept honest.</p>
+          </article>
+          <article class="channel">
+            <p class="channel-no">Channel · 05</p>
+            <h3>Economics</h3>
+            <p>The money channel. Markets, craft, and one revenue-producing action a day.</p>
+          </article>
+        </div>
         <figure class="clip-card crew-captain-clip">
           <video controls preload="none" playsinline poster="assets/video/becoming-sturdy-poster.jpg" width="720" height="1280" aria-label="From the Captain - Anchor and Arc">
             <source src="assets/video/becoming-sturdy.mp4" type="video/mp4">
@@ -234,7 +438,7 @@
           </article>
         </div>
         <p class="cta-row"><a class="btn btn-solid" href="peak-performance.html">Get the app — start your 90 days</a></p>         
-        <p>Crew swim free in the app, too: the Pup Deck — your water and five quiet minutes a day — comes with joining the crew. Take the free Assessment, open the app, and enter through CREW FREE. When you want all five pillars, upgrade to the premium beta — $10 for 90 days, or free inside the $30 Bundle.</p>
+        <p>The free path is stated once, at the door: Assessment, crew roll, Pup Deck. When you want all five pillars tracked in the app, upgrade to the premium beta — $10 for 90 days, or free inside the $30 Bundle.</p>
       </div>
     </section>
 
@@ -553,7 +757,7 @@
       var label = wire ? wire.querySelector(".wire-label") : null;
       var track = document.getElementById("crew-wire-track");
       if (wire) wire.classList.remove("is-locked");
-      if (label) label.textContent = "THE CREW WIRE — WELLNESS · MIND · CRAFT";
+      if (label) label.textContent = "THE CREW WIRE — FIVE PILLARS · ONE DECK";
       if (!track) return;
       track.textContent = "";
       track.classList.remove("is-on");

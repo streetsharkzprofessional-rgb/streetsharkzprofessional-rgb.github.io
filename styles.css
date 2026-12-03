@@ -1265,3 +1265,13 @@ textarea { min-height: 120px; resize: vertical; }
 
 .modal-card { display: block; width: min(100%, 280px); height: auto; margin: 0 auto 1rem; border: 1px solid var(--line); }
 .modal.has-card .modal-crest { display: none; }
+
+/* Investment floor (Back Door split) — staged 2026-12-02 for the Captain's
+   preview; NOT deployed. The section is created by main.js only after the
+   engine returns an investor-scope state; these classes style it when it
+   exists. No inline styles — CSP-safe, classes only. */
+.investment-floor .position-list { max-width: 560px; }
+.position-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid var(--line); }
+.position-row:last-child { border-bottom: 1px solid var(--line); }
+.position-label { font-family: var(--mono); font-size: 0.82rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--silver); }
+.position-value { color: var(--silver-2); font-variant-numeric: tabular-nums; text-align: right; }

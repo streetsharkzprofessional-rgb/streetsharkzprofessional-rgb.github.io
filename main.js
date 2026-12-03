@@ -28,6 +28,9 @@ var inviteWaiting = false;
 var lastFocus = null;
 var rollTimer = 0;
 var roomSlot = 0;
+var memoryInvestorPass = '';
+var investorDeepLink = false;
+var investmentFloorTried = false;
 
 function el(tag, className, text) {
   var node = document.createElement(tag);
@@ -131,6 +134,22 @@ function readPass() {
   return memoryPass;
 }
 
+/* The investor pass is a separate engine scope from the portal pass and
+   lives in its own storage key — one never stands in for the other. */
+function saveInvestorPass(pass) {
+  memoryInvestorPass = pass || '';
+  try {
+    if (memoryInvestorPass) sessionStorage.setItem('ss.investor.pass', memoryInvestorPass);
+    else sessionStorage.removeItem('ss.investor.pass');
+  } catch (ignore) { /* memory copy remains for this page */ }
+}
+
+function readInvestorPass() {
+  if (memoryInvestorPass) return memoryInvestorPass;
+  try { memoryInvestorPass = sessionStorage.getItem('ss.investor.pass') || ''; } catch (ignore) { memoryInvestorPass = ''; }
+  return memoryInvestorPass;
+}
+
 function saveProfile(profile) {
   try { sessionStorage.setItem('ss.profile', JSON.stringify(profile)); } catch (ignore) {}
 }
@@ -144,9 +163,11 @@ function readProfile() {
 
 function clearSession() {
   memoryPass = '';
+  memoryInvestorPass = '';
   try {
     sessionStorage.removeItem('ss.pass');
     sessionStorage.removeItem('ss.profile');
+    sessionStorage.removeItem('ss.investor.pass');
   } catch (ignore) {}
 }
 
@@ -1508,6 +1529,7 @@ function showRoom(pass, profile) {
     renderWire(data.headlines || []);
     paint(news);
     renderFounders(data.videos || []);
+    maybeLoadInvestmentFloor();
   }
   function applyFloor(posts) { renderFloor((posts || []).map(normalizePost)); }
   function applyReleases(drops) {
@@ -1609,13 +1631,157 @@ function showRoom(pass, profile) {
   }
 }
 
+/* Investment floor — the second floor of the Back Door split.
+   STAGED 2026-12-02 for the Captain's preview; NOT DEPLOYED.
+   Data contract: the floor section is built by this code and inserted
+   into #room-open ONLY after the engine returns an investor-scope state
+   (investorGetState ok). When there is no investor state, the section is
+   never created — it does not exist in the DOM, carries no teaser, and
+   names no terms. The investor pass is its own engine scope, separate
+   from the portal pass: it arrives by a private ?ipass= link (picked up
+   and stripped in initRoom, the ?pass= pattern) or through the code
+   sign-in below, which itself renders only from a private ?investor
+   link while the room is open. Every value renders as textContent. */
+function investmentSectionShell(heading) {
+  var open = document.getElementById('room-open');
+  if (!open || document.getElementById('investment-floor')) return null;
+  var section = el('section', 'section investment-floor');
+  section.id = 'investment-floor';
+  var wrap = el('div', 'wrap');
+  var eyebrow = el('p', 'eyebrow', 'Eyes only — recorded positions');
+  var h2 = el('h2', null, heading);
+  wrap.appendChild(eyebrow);
+  wrap.appendChild(h2);
+  section.appendChild(wrap);
+  var ladder = document.getElementById('room-ladder');
+  if (ladder && ladder.parentNode === open) open.insertBefore(section, ladder);
+  else open.appendChild(section);
+  return wrap;
+}
+
+function renderInvestmentFloor(state) {
+  var wrap = investmentSectionShell('Investment floor');
+  if (!wrap) return;
+  var position = (state && state.position) || {};
+  wrap.appendChild(el('p', 'lede-left', 'Your position, as recorded in the ledger.'));
+  var list = el('div', 'position-list');
+  var rows = [
+    ['Class', position.class],
+    ['Units', position.units],
+    ['Amount in', position.amountIn],
+    ['Date in', position.dateIn],
+    ['Status', position.status]
+  ];
+  rows.forEach(function (row) {
+    if (!row[1]) return;
+    var item = el('div', 'position-row');
+    item.appendChild(el('span', 'position-label', row[0]));
+    item.appendChild(el('span', 'position-value', String(row[1])));
+    list.appendChild(item);
+  });
+  wrap.appendChild(list);
+}
+
+function renderInvestorSignin() {
+  var wrap = investmentSectionShell('Investment floor');
+  if (!wrap) return;
+  wrap.appendChild(el('p', 'lede-left', 'Members with a recorded position open this floor with an emailed code.'));
+  var form = el('form', 'form-card');
+  var emailField = el('div', 'field');
+  var emailLabel = el('label', null, 'Email');
+  emailLabel.htmlFor = 'investor-email';
+  var emailInput = document.createElement('input');
+  emailInput.id = 'investor-email';
+  emailInput.type = 'email';
+  emailInput.required = true;
+  emailField.appendChild(emailLabel);
+  emailField.appendChild(emailInput);
+  var codeField = el('div', 'field');
+  codeField.hidden = true;
+  var codeLabel = el('label', null, 'Code');
+  codeLabel.htmlFor = 'investor-code';
+  var codeInput = document.createElement('input');
+  codeInput.id = 'investor-code';
+  codeInput.type = 'text';
+  codeInput.inputMode = 'numeric';
+  codeInput.autocomplete = 'one-time-code';
+  codeField.appendChild(codeLabel);
+  codeField.appendChild(codeInput);
+  var button = el('button', 'btn btn-solid', 'Send my code');
+  button.type = 'submit';
+  var status = el('p', 'status');
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  form.appendChild(emailField);
+  form.appendChild(codeField);
+  form.appendChild(button);
+  form.appendChild(status);
+  wrap.appendChild(form);
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var email = emailInput.value.trim();
+    if (!email) { status.textContent = 'Enter your email first.'; return; }
+    if (codeField.hidden) {
+      window.PortalAPI.call('investorSendCode', { email: email }).then(function (result) {
+        if (!result || !result.ok) { status.textContent = 'The desk did not take that.'; return; }
+        codeField.hidden = false;
+        codeInput.required = true;
+        button.textContent = 'Open the floor';
+        status.textContent = 'If a position is recorded for that email, a code is on its way.';
+      }).catch(function () { status.textContent = 'The desk did not take that.'; });
+      return;
+    }
+    var code = codeInput.value.trim();
+    if (!code) { status.textContent = 'Enter the code from your email.'; return; }
+    window.PortalAPI.call('investorConfirmCode', { email: email, code: code }).then(function (result) {
+      if (!result || !result.ok || !result.pass) { status.textContent = 'That code did not open the floor.'; return; }
+      saveInvestorPass(result.pass);
+      return window.PortalAPI.call('investorGetState', result.pass);
+    }).then(function (state) {
+      if (state && state.ok) {
+        var section = document.getElementById('investment-floor');
+        if (section) section.remove();
+        renderInvestmentFloor(state);
+      }
+    }).catch(function () { status.textContent = 'That code did not open the floor.'; });
+  });
+}
+
+function maybeLoadInvestmentFloor() {
+  if (investmentFloorTried) return;
+  investmentFloorTried = true;
+  if (!window.PortalAPI) return;
+  if (investorDeepLink) { renderInvestorSignin(); return; }
+  var pass = readInvestorPass();
+  if (!pass) return;
+  window.PortalAPI.call('investorGetState', pass).then(function (state) {
+    if (state && state.ok) renderInvestmentFloor(state);
+    else saveInvestorPass('');
+  }).catch(function () {});
+}
+
 function initRoom() {
   try {
     var params = new URLSearchParams(window.location.search);
+    var changed = false;
     var fromQuery = params.get('pass');
     if (fromQuery) {
       savePass(fromQuery);
       params.delete('pass');
+      changed = true;
+    }
+    var investorFromQuery = params.get('ipass');
+    if (investorFromQuery) {
+      saveInvestorPass(investorFromQuery);
+      params.delete('ipass');
+      changed = true;
+    }
+    if (params.has('investor')) {
+      investorDeepLink = true;
+      params.delete('investor');
+      changed = true;
+    }
+    if (changed) {
       var qs = params.toString();
       window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
     }
