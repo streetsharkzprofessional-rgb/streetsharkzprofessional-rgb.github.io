@@ -58,7 +58,7 @@
       "status": "DRAFT",
       "lines": [
         "If you'd rather see the survey data for your pillar before you spend anything, take the partner call — fifteen minutes, we map where you fit, and if the buyers don't belong in front of you, I'll tell you that on the call.",
-        "The booking page is the application: https://calendar.app.google/C9zms9LnRgcdg1TR8"
+        "The booking page is the application: https://calendar.app.google/QCC9XTxx6At6wpf49"
       ]
     },
     "objections": {
@@ -356,7 +356,7 @@
 
   function composeInfoText(c, kind) {
     return "Hey, just Deuce — Street Sharkz Professional. As promised: we survey buyers in Camden County in your line of work and build verified packs from their answers. " +
-      "Starter $125: https://buy.stripe.com/cNiaEY0xQfydacg0M87kc0m — partner call: https://calendar.app.google/C9zms9LnRgcdg1TR8 I'll follow up to hear what you thought.";
+      "Starter $125: https://buy.stripe.com/cNiaEY0xQfydacg0M87kc0m — partner call: https://calendar.app.google/QCC9XTxx6At6wpf49 I'll follow up to hear what you thought.";
   }
 
   function queueOutbox(c, source) {
