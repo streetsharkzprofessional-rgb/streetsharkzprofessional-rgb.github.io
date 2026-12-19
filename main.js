@@ -617,7 +617,7 @@ function openInvite() {
     title: 'Need more clients but hate prospecting?',
     image: { src: 'assets/img/lead-engine-need-clients.jpg', alt: 'Lead Engine card — Need more clients but hate prospecting? We deliver 25 qualified prospects in 24 hours. No contracts.', width: 1170, height: 1161 },
     paragraphs: [
-      'The Street Sharkz Lead Engine delivers 25 qualified prospects in 24 hours. No contracts. Packs run $50, $100, and $150.',
+      'The Street Sharkz Lead Engine delivers qualified prospects and appointment opportunities. No contracts. Test Pack $50 for 20, Starter $125, Exclusive $250, Prospect Plus $300 plus $15 per set appointment.',
       'Start free with the Assessment, or go straight to the seller form.'
     ],
     actions: [
