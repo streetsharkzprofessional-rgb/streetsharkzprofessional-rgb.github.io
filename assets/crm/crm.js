@@ -40,7 +40,7 @@
         "An engineer would call this ALLOCATION: putting the right resource in front of the right need, on purpose, instead of spraying and hoping. Your next buyers already exist and already said what they want. We just allocate your name to them — deliberately, in order.",
         "Value, plain: the pack is built for what you sell, in your hands in 24 hours, nothing for you to set up. And nothing unverified carries my name — emails come off the business's own pages, numbers get checked twice.",
         "Proof: Raheem Medley sells solar in our network. He worked a pack built this way and closed four prospects — over $1,300 in commission. Individual result. Not a guarantee of earnings. The guarantee is the verification: if it isn't checked, it isn't in the pack.",
-        "ASSUMPTIVE CLOSE: 'I'll build your Starter for [town] — you want it aimed at [their specialty] first, or the whole trade?' Yes either way → 'Done. Fifty dollars, one time, and it's in your hands in 24 hours' + the Starter link from the payment panel. Hesitation → loop, don't discount: 'Sounds like you've been burned by lead lists before.' [Silence.] 'That's exactly why we survey first and verify everything. The Starter is how you check my work for fifty dollars instead of taking my word for it.' (Objections tab.)"
+        "ASSUMPTIVE CLOSE: 'I'll build your Starter for [town] — you want it aimed at [their specialty] first, or the whole trade?' Yes either way → 'Done. $125, one time, and it's in your hands in 24 hours' + the Starter link from the payment panel. Hesitation → loop, don't discount: 'Sounds like you've been burned by lead lists before.' [Silence.] 'That's exactly why we survey first and verify everything. The $50 Test Pack is how you check my work instead of taking my word for it.' (Objections tab.)"
       ]
     },
     "assessment": {
@@ -68,8 +68,8 @@
         "NOT INTERESTED — 'You're right, and I get it — most of the people we do business with started out not interested. The purpose of the call is just so that when you are interested, I get a shot. The buyers in your market are answering the survey either way; I'd rather your name be in front of them. Fair enough?'",
         "SEND ME INFO — 'Yeah, I can do that for sure. Just so I put together the right information for you — what exactly are you looking for?' [Let them specify.] 'Done. Where's the best email? You'll have it today, and I'll call you [day] to hear what you thought. Fair?'",
         "ALREADY GET CLIENTS — 'Totally understood — that's exactly who this works for. This isn't volume; it's the ones who asked about your business and didn't buy. Do you know where they went? That's the leak the survey finds.'",
-        "PRICE — 'I understand how you feel. A seller in our network felt the same way — what he found was the pack paid for itself on the first close: four closes, $1,300-plus off a $50 Starter. It's worth what it does, not what it costs. And if it doesn't fit, the partner call costs you fifteen minutes and nothing else.'",
-        "BURNED BEFORE — [Label, DJ voice, silence.] 'Sounds like somebody sold you names and called them leads.' … 'That's the whole reason we built it the other way — surveyed, verified, and my name on the standard. Check it with a $50 Starter, not with your trust.'",
+        "PRICE — 'I understand how you feel. A seller in our network felt the same way — what he found was the pack paid for itself on the first close: four closes, $1,300-plus off one Starter pack. Individual result. Not a guarantee of earnings. It's worth what it does, not what it costs. And if it doesn't fit, the partner call costs you fifteen minutes and nothing else.'",
+        "BURNED BEFORE — [Label, DJ voice, silence.] 'Sounds like somebody sold you names and called them leads.' … 'That's the whole reason we built it the other way — surveyed, verified, and my name on the standard. Check it with the $50 Test Pack, not with your trust.'",
         "BAD TIME — 'You're right, no problem at all. Give me a day and a time that's yours and I'll be exact.' [Set it in the desk before the call ends — the fortune is in the follow-up.]",
         "WHERE'D YOU GET MY NUMBER — 'Off your own page. We only work with what's printed publicly, and we only call businesses that fit the profile. Yours does.'"
       ]
@@ -84,9 +84,14 @@
     }
   };
   var PAYMENTS = [
-    { "label": "Lead Engine Starter", "price": "$50", "url": "https://buy.stripe.com/3cI5kE0xQadTesw9iE7kc0f", "plink": "plink_1UbPeJLbzWxy67TM3LCygHHW" },
-    { "label": "Lead Engine Exclusive", "price": "$100", "url": "https://buy.stripe.com/8x25kE2FYadT8487aw7kc0g", "plink": "plink_1UbPf6LbzWxy67TMFehI3UxA" },
-    { "label": "Lead Engine Plus", "price": "$150", "url": "https://buy.stripe.com/9B67sMcgyadT1FKbqM7kc0h", "plink": "plink_1UbPfdLbzWxy67TMZd3SW2WD" },
+    { "label": "Lead Engine Test Pack (20)", "price": "$50", "url": "https://buy.stripe.com/00weVe5Sadq5cko9iE7kc0p", "plink": "plink_1UoRc3LbzWxy67TMqkteX5iw" },
+    { "label": "Lead Engine Starter (25 shared)", "price": "$125", "url": "https://buy.stripe.com/cNiaEY0xQfydacg0M87kc0m", "plink": "plink_1UoRbuLbzWxy67TMUjK2AJhl" },
+    { "label": "Lead Engine Exclusive (25, never resold)", "price": "$250", "url": "https://buy.stripe.com/00waEYbcu4Tz1FKdyU7kc0n", "plink": "plink_1UoRbzLbzWxy67TMRmMT3wtI" },
+    { "label": "Lead Engine Prospect Plus (+$15/set)", "price": "$300", "url": "https://buy.stripe.com/4gMaEY6Weeu9gAE7aw7kc0o", "plink": "plink_1UoRc1LbzWxy67TMckFPOTtK" },
+    { "label": "Diagnostic Zoom Call", "price": "$50", "url": "https://buy.stripe.com/3cI9AU80ifydesw2Ug7kc0q", "plink": "plink_1UoRc6LbzWxy67TMv7g6eG5Z" },
+    { "label": "Fix Session", "price": "$100", "url": "https://buy.stripe.com/6oUbJ2cgy0DjbgkeCY7kc0r", "plink": "plink_1UoRc8LbzWxy67TM8gnI6xsH" },
+    { "label": "Fix Session", "price": "$250", "url": "https://buy.stripe.com/fZufZicgy4Tz704gL67kc0s", "plink": "plink_1UoRcALbzWxy67TMaIMAVkgh" },
+    { "label": "Fix Session", "price": "$800", "url": "https://buy.stripe.com/9B6dRadkC3Pvbgk7aw7kc0t", "plink": "plink_1UoRcCLbzWxy67TM4kFqi9OK" },
     { "label": "Peak Performance Beta", "price": "$10", "url": "https://buy.stripe.com/00waEYfsK99P70466s7kc0l", "plink": "plink_1Uc5ugLbzWxy67TMds8rYM41" },
     { "label": "Sharked Up Bundle", "price": "$30", "url": "https://buy.stripe.com/4gM14o4O64Tz5W09iE7kc0i", "plink": "plink_1UbPpuLbzWxy67TMjYi2HTQx" },
     { "label": "Founding Sharkz", "price": "$50", "url": "https://buy.stripe.com/5kQfZi94m85L98camI7kc0k", "plink": "plink_1UbQUsLbzWxy67TMYOkDqbtG" }
@@ -351,7 +356,7 @@
 
   function composeInfoText(c, kind) {
     return "Hey, just Deuce — Street Sharkz Professional. As promised: we survey buyers in Camden County in your line of work and build verified packs from their answers. " +
-      "Starter $50: https://buy.stripe.com/3cI5kE0xQadTesw9iE7kc0f — partner call: https://calendar.app.google/C9zms9LnRgcdg1TR8 I'll follow up to hear what you thought.";
+      "Starter $125: https://buy.stripe.com/cNiaEY0xQfydacg0M87kc0m — partner call: https://calendar.app.google/C9zms9LnRgcdg1TR8 I'll follow up to hear what you thought.";
   }
 
   function queueOutbox(c, source) {
