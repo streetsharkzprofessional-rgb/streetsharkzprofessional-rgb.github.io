@@ -3,5 +3,7 @@ Disallow: /portal
 Disallow: /portal.html
 Disallow: /room
 Disallow: /room.html
+Disallow: /crm.html
+Disallow: /assets/crm/
 
 Sitemap: https://www.streetsharkz.com/sitemap.xml
