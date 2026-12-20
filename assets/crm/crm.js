@@ -58,7 +58,7 @@
       "status": "DRAFT",
       "lines": [
         "If you'd rather see the survey data for your pillar before you spend anything, take the partner call — fifteen minutes, we map where you fit, and if the buyers don't belong in front of you, I'll tell you that on the call.",
-        "The booking page is the application: https://calendar.app.google/QCC9XTxx6At6wpf49"
+        "The booking page is the application: https://calendar.app.google/C9zms9LnRgcdg1TR8"
       ]
     },
     "objections": {
@@ -94,7 +94,7 @@
     { "label": "Fix Session", "price": "$800", "url": "https://buy.stripe.com/9B6dRadkC3Pvbgk7aw7kc0t", "plink": "plink_1UoRcCLbzWxy67TM4kFqi9OK" },
     { "label": "Peak Performance Beta", "price": "$10", "url": "https://buy.stripe.com/00waEYfsK99P70466s7kc0l", "plink": "plink_1Uc5ugLbzWxy67TMds8rYM41" },
     { "label": "Sharked Up Bundle", "price": "$30", "url": "https://buy.stripe.com/4gM14o4O64Tz5W09iE7kc0i", "plink": "plink_1UbPpuLbzWxy67TMjYi2HTQx" },
-    { "label": "Founding Sharkz", "price": "$50", "url": "https://buy.stripe.com/5kQfZi94m85L98camI7kc0k", "plink": "plink_1UbQUsLbzWxy67TMYOkDqbtG" }
+    { "label": "Founding Sharkz", "price": "$50", "url": "https://buy.stripe.com/aFa6oIcgy1Hn4RW7aw7kc0u", "plink": "plink_1UbQUsLbzWxy67TMYOkDqbtG" }
   ];
 
   var OUTCOMES = [
@@ -356,7 +356,7 @@
 
   function composeInfoText(c, kind) {
     return "Hey, just Deuce — Street Sharkz Professional. As promised: we survey buyers in Camden County in your line of work and build verified packs from their answers. " +
-      "Starter $125: https://buy.stripe.com/cNiaEY0xQfydacg0M87kc0m — partner call: https://calendar.app.google/QCC9XTxx6At6wpf49 I'll follow up to hear what you thought.";
+      "Starter $125: https://buy.stripe.com/cNiaEY0xQfydacg0M87kc0m — partner call: https://calendar.app.google/C9zms9LnRgcdg1TR8 I'll follow up to hear what you thought.";
   }
 
   function queueOutbox(c, source) {
