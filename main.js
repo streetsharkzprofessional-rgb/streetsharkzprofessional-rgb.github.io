@@ -679,14 +679,14 @@ function openFounding() {
   openModal({
     title: 'The Founding Call',
     paragraphs: [
-      'One of only 100 seats. A glow-in-the-dark bracelet ships with the seat.',
+      'One of only 100 seats. A glow-in-the-dark bracelet ships with the seat — $50 plus $7 tracked shipping & handling at checkout.',
       'The Back Door is the members\' terminal: the intel wire, the big screen, and the founders\' floor.',
       'Equity is more valuable than gold in the global private market.'
     ],
     actions: [
       {
-        href: 'https://buy.stripe.com/5kQfZi94m85L98camI7kc0k',
-        label: 'Become a Founding Member — $50',
+        href: 'https://buy.stripe.com/aFa6oIcgy1Hn4RW7aw7kc0u',
+        label: 'Become a Founding Member — $50 + $7 shipping',
         solid: true,
         pay: true,
         external: true
@@ -876,9 +876,9 @@ function initAssessment() {
       };
     } else {
       door = {
-        href: 'https://buy.stripe.com/5kQfZi94m85L98camI7kc0k',
-        label: 'Founding seat — $50',
-        note: 'One of only 100 seats, with the bracelet and the Back Door.',
+        href: 'https://buy.stripe.com/aFa6oIcgy1Hn4RW7aw7kc0u',
+        label: 'Founding seat — $50 + $7 shipping',
+        note: 'One of only 100 seats, with the bracelet ($7 tracked shipping) and the Back Door.',
         external: true
       };
     }
