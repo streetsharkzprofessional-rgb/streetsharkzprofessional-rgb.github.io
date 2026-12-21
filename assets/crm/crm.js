@@ -81,6 +81,16 @@
         "Hey [Name], just Deuce — Street Sharkz Professional. I analyze where businesses lose buyers, and we're surveying buyers in Camden County in your line of work. Your business keeps fitting the profile of who they choose. I'd like to show you what they're saying.",
         "862-310-0775 — or streetsharkz.com. Stay sharked UP."
       ]
+    },
+    "crew-invite": {
+      "label": "Crew Invite",
+      "status": "READY",
+      "lines": [
+        "TEXT THIS AFTER EVERY CALL, YES OR NO:",
+        "Join the crew — free Pirate Radio Global Crew group chat on Telegram: https://t.me/+kjlVlRxetfVlZDEx",
+        "We outside. Show up, do the daily work, finish what you start. Own a piece, sell us a skill, or learn the trade — three doors, pick yours. Stay Sharked Up.",
+        "Free 15-min diagnostic — book here: https://calendar.app.google/QCC9XTxx6At6wpf49"
+      ]
     }
   };
   var PAYMENTS = [
@@ -90,7 +100,6 @@
     { "label": "Lead Engine Prospect Plus (+$15/set)", "price": "$300", "url": "https://buy.stripe.com/4gMaEY6Weeu9gAE7aw7kc0o", "plink": "plink_1UoRc1LbzWxy67TMckFPOTtK" },
     { "label": "Diagnostic Zoom Call", "price": "$50", "url": "https://buy.stripe.com/3cI9AU80ifydesw2Ug7kc0q", "plink": "plink_1UoRc6LbzWxy67TMv7g6eG5Z" },
     { "label": "Fix Session", "price": "$100", "url": "https://buy.stripe.com/6oUbJ2cgy0DjbgkeCY7kc0r", "plink": "plink_1UoRc8LbzWxy67TM8gnI6xsH" },
-    { "label": "Fix Session", "price": "$250", "url": "https://buy.stripe.com/fZufZicgy4Tz704gL67kc0s", "plink": "plink_1UoRcALbzWxy67TMaIMAVkgh" },
     { "label": "Fix Session", "price": "$800", "url": "https://buy.stripe.com/9B6dRadkC3Pvbgk7aw7kc0t", "plink": "plink_1UoRcCLbzWxy67TM4kFqi9OK" },
     { "label": "Peak Performance Beta", "price": "$10", "url": "https://buy.stripe.com/00waEYfsK99P70466s7kc0l", "plink": "plink_1Uc5ugLbzWxy67TMds8rYM41" },
     { "label": "Sharked Up Bundle", "price": "$30", "url": "https://buy.stripe.com/4gM14o4O64Tz5W09iE7kc0i", "plink": "plink_1UbPpuLbzWxy67TMjYi2HTQx" },
@@ -356,7 +365,7 @@
 
   function composeInfoText(c, kind) {
     return "Hey, just Deuce — Street Sharkz Professional. As promised: we survey buyers in Camden County in your line of work and build verified packs from their answers. " +
-      "Starter $125: https://buy.stripe.com/cNiaEY0xQfydacg0M87kc0m — partner call: https://calendar.app.google/QCC9XTxx6At6wpf49 I'll follow up to hear what you thought.";
+      "Starter $125: https://buy.stripe.com/cNiaEY0xQfydacg0M87kc0m — partner call: https://calendar.app.google/QCC9XTxx6At6wpf49 Join the free crew group chat: https://t.me/+kjlVlRxetfVlZDEx I'll follow up to hear what you thought.";
   }
 
   function queueOutbox(c, source) {
