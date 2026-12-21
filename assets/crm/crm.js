@@ -106,6 +106,17 @@
     { "label": "Founding Sharkz", "price": "$50", "url": "https://buy.stripe.com/aFa6oIcgy1Hn4RW7aw7kc0u", "plink": "plink_1UbQUsLbzWxy67TMYOkDqbtG" }
   ];
 
+  var LINKS = [
+    { "label": "Free diagnostic (15 min)", "url": "https://calendar.app.google/QCC9XTxx6At6wpf49", "text": "Free 15-min diagnostic — book your slot: https://calendar.app.google/QCC9XTxx6At6wpf49" },
+    { "label": "Crew group chat (Telegram)", "url": "https://t.me/+kjlVlRxetfVlZDEx", "text": "Join the crew — free group chat: https://t.me/+kjlVlRxetfVlZDEx" },
+    { "label": "Crew Deck (free)", "url": "https://streetsharkz.com/crew.html", "text": "Step aboard the free Crew Deck: https://streetsharkz.com/crew.html" },
+    { "label": "Book — Sharked Up (Amazon)", "url": "https://www.amazon.com/dp/B0GTK1TNHN", "text": "Sharked Up: The Art of Finesse — get the book: https://www.amazon.com/dp/B0GTK1TNHN" },
+    { "label": "Sharked Up Assessment (free)", "url": "https://streetsharkz.com/assessment.html", "text": "Free Sharked Up Assessment — find your leak: https://streetsharkz.com/assessment.html" },
+    { "label": "Consumer match survey", "url": "https://form.jotform.com/263525789624066", "text": "Tell us what you need, get matched free: https://form.jotform.com/263525789624066" },
+    { "label": "Crew sign-aboard survey", "url": "https://form.jotform.com/263526079694066", "text": "Pirate ready to cross? Sign aboard free: https://form.jotform.com/263526079694066" },
+    { "label": "Peak Performance app", "url": "https://app.streetsharkz.com", "text": "Peak Performance app — Pup deck free with crew: https://app.streetsharkz.com" },
+    { "label": "Street Sharkz site", "url": "https://streetsharkz.com", "text": "Street Sharkz Professional: https://streetsharkz.com" }
+  ];
   var OUTCOMES = [
     { k: "Answered", pts: 10, cls: "good", contact: true },
     { k: "Voicemail", pts: 3, cls: "", contact: false },
@@ -279,12 +290,13 @@
 
       $("userName").textContent = (D.user && D.user.name) || (session.user && session.user.name) || "Team";
       $("userRole").textContent = (D.user && D.user.role) || (session.user && session.user.role) || "";
-      $("outboxProvider").textContent = "provider: " + (S.sms_provider || "manual") + " (setting) · texts send assisted from Google Voice";
+      $("outboxProvider").textContent = "provider: " + (S.sms_provider || "manual") + " (setting) · texts send assisted from TextNow 862-310-0775";
       $("signinView").hidden = true;
       $("deckView").hidden = false;
       syncNote(greeting || "");
       renderScripts("opener");
       renderPayments();
+      renderLinks();
       renderTasks();
       renderTeam();
       renderOutbox();
@@ -390,7 +402,7 @@
       var e = p.e;
       var actions = "";
       if (e.status === "QUEUED") {
-        actions = '<div class="oactions"><button type="button" data-send="' + p.i + '">Send via Google Voice</button>' +
+        actions = '<div class="oactions"><button type="button" data-send="' + p.i + '">Send via TextNow</button>' +
           '<button type="button" data-sent="' + p.i + '">Mark sent</button></div>';
       }
       return '<div class="orow"><div class="ohead"><b>' + e.contact + "</b> · " + e.phone +
@@ -479,6 +491,37 @@
       b.addEventListener("click", function () {
         var p = D.payments[Number(b.getAttribute("data-pay"))];
         copyText(p.url); b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Copy link"; }, 1500);
+      });
+    });
+  }
+
+  function renderLinks() {
+    var all = LINKS.concat(D.payments.map(function (p) {
+      return { label: p.label + " " + p.price, url: p.url, text: p.label + " " + p.price + ": " + p.url };
+    }));
+    $("linkList").innerHTML = all.map(function (l, i) {
+      return '<div class="prow"><div><span class="plabel">' + l.label + '</span></div>' +
+        '<span><button type="button" data-link-copy="' + i + '">Copy</button> ' +
+        '<button type="button" data-link-text="' + i + '">Text</button></span></div>';
+    }).join("");
+    document.querySelectorAll("[data-link-copy]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        copyText(all[Number(b.getAttribute("data-link-copy"))].url);
+        b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Copy"; }, 1500);
+      });
+    });
+    document.querySelectorAll("[data-link-text]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var l = all[Number(b.getAttribute("data-link-text"))];
+        var c = queueContacts[state.idx];
+        if (!c || !c.phone) { copyText(l.text); b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Text"; }, 1500); return; }
+        var entry = { queued_at: new Date().toISOString(), contact: c.business, phone: c.phone || "",
+          channel: "sms", message: l.text, source: "link-card", status: "QUEUED", sent_at: "" };
+        state.outbox.push(entry); if (D) D.outbox = state.outbox; renderOutbox();
+        postLog({ type: "outbox_add", contact: entry.contact, phone: entry.phone, message: entry.message, source: entry.source, queued_at: entry.queued_at });
+        copyText(l.text);
+        window.open(S.dialer_url || "https://www.textnow.com/messaging", "_blank");
+        b.textContent = "Queued ✓"; setTimeout(function () { b.textContent = "Text"; }, 1500);
       });
     });
   }
@@ -625,7 +668,7 @@
     // actor + timestamp server-side from the pass.
     postLog({
       type: "activity", activityType: "dial", contact: c.business,
-      outcome: "Dialed", note: "Dialed from the desk — Google Voice opened."
+      outcome: "Dialed", note: "Dialed from the desk — TextNow opened, manual dial."
     });
     state.log.push({
       timestamp: new Date().toISOString(), contact: c.business, type: "dial",
