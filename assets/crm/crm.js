@@ -79,7 +79,7 @@
       "status": "DRAFT",
       "lines": [
         "Hey [Name], just Deuce — Street Sharkz Professional. I analyze where businesses lose buyers, and we're surveying buyers in Camden County in your line of work. Your business keeps fitting the profile of who they choose. I'd like to show you what they're saying.",
-        "862-310-0775 — or streetsharkz.com. Stay sharked UP."
+        "856-315-1810 — or streetsharkz.com. Stay sharked UP."
       ]
     },
     "crew-invite": {
@@ -290,7 +290,7 @@
 
       $("userName").textContent = (D.user && D.user.name) || (session.user && session.user.name) || "Team";
       $("userRole").textContent = (D.user && D.user.role) || (session.user && session.user.role) || "";
-      $("outboxProvider").textContent = "provider: " + (S.sms_provider || "manual") + " (setting) · texts send assisted from TextNow 862-310-0775";
+      $("outboxProvider").textContent = "provider: " + (S.sms_provider || "manual") + " (setting) · texts send assisted from Google Voice 856-315-1810";
       $("signinView").hidden = true;
       $("deckView").hidden = false;
       syncNote(greeting || "");
@@ -402,7 +402,7 @@
       var e = p.e;
       var actions = "";
       if (e.status === "QUEUED") {
-        actions = '<div class="oactions"><button type="button" data-send="' + p.i + '">Send via TextNow</button>' +
+        actions = '<div class="oactions"><button type="button" data-send="' + p.i + '">Send via Google Voice</button>' +
           '<button type="button" data-sent="' + p.i + '">Mark sent</button></div>';
       }
       return '<div class="orow"><div class="ohead"><b>' + e.contact + "</b> · " + e.phone +
@@ -410,14 +410,14 @@
         '<div class="omsg">' + e.message + '</div><div class="ometa">' + e.source + " · queued " + String(e.queued_at).slice(0, 16).replace("T", " ") + "</div>" + actions + "</div>";
     }).join("");
     box.querySelectorAll("[data-send]").forEach(function (b) {
-      b.addEventListener("click", function () { sendViaTextNow(parseInt(b.getAttribute("data-send"), 10)); });
+      b.addEventListener("click", function () { sendViaVoice(parseInt(b.getAttribute("data-send"), 10)); });
     });
     box.querySelectorAll("[data-sent]").forEach(function (b) {
       b.addEventListener("click", function () { markOutboxSent(parseInt(b.getAttribute("data-sent"), 10)); });
     });
   }
 
-  function sendViaTextNow(i) {
+  function sendViaVoice(i) {
     var e = state.outbox[i];
     if (!e) return;
     if (navigator.clipboard) { navigator.clipboard.writeText(e.message); }
@@ -520,7 +520,7 @@
         state.outbox.push(entry); if (D) D.outbox = state.outbox; renderOutbox();
         postLog({ type: "outbox_add", contact: entry.contact, phone: entry.phone, message: entry.message, source: entry.source, queued_at: entry.queued_at });
         copyText(l.text);
-        window.open(S.dialer_url || "https://www.textnow.com/messaging", "_blank");
+        window.open((S.dialer_route === "google-voice") ? "https://voice.google.com/u/0/messages" : (S.dialer_url || ""), "_blank");
         b.textContent = "Queued ✓"; setTimeout(function () { b.textContent = "Text"; }, 1500);
       });
     });
@@ -668,7 +668,7 @@
     // actor + timestamp server-side from the pass.
     postLog({
       type: "activity", activityType: "dial", contact: c.business,
-      outcome: "Dialed", note: "Dialed from the desk — TextNow opened, manual dial."
+      outcome: "Dialed", note: "Dialed from the desk — Google Voice opened, number loaded."
     });
     state.log.push({
       timestamp: new Date().toISOString(), contact: c.business, type: "dial",
