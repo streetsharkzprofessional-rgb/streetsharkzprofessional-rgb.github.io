@@ -30,7 +30,7 @@ canvas{width:100%;height:auto;border-radius:18px;border:1px solid #355173}
 <h1>Take the Sharked Up quiz — see if you're a Shark</h1>
 <p class="sub">Joining the crew starts here: map out your destiny off YOUR answers. Pirate, Sharked Up, or Pro Pirate? Get your pirate name, rank, badge, Finesse Score &amp; the career path that fits your destiny — 60 seconds, scorecard instantly. Pup Deck free with crew, plus a chance at a Founders bracelet + 90 days premium free. No one crosses alone.</p>
 <div id="app" class="card"></div>
-<p class="small">Prototype only — card shows instantly, email preview only, nothing sent or stored live. No purchase necessary. #thepirateking🤴🏾</p>
+<p class="small">Your scorecard shows instantly. Claim it below and we email your scorecard details + Pup Deck free + crew link. No purchase necessary. #thepirateking🤴🏾</p>
 </div>
 <script>
 const Q=[
@@ -135,7 +135,7 @@ function render(){
   <button class="cta" onclick="download()">Download my scorecard</button>
   ${shareSection(r)}
   <div class="card" style="margin-top:18px"><div class="q" style="font-size:21px">📧 Email me my scorecard</div>
-  <p class="small">We send the card image + your Pup Deck free + crew link + draw confirmation.</p>
+  <p class="small">We email your scorecard details + Pup Deck free + crew link + draw confirmation. Your card image is above — download/share it now.</p>
   <label>Mobile<input id="ph" inputmode="tel" autocomplete="tel"></label>
   <label>Email<input id="em" type="email" autocomplete="email"></label>
   <div class="check"><input type="checkbox" id="biz"><label for="biz">I captain a business</label></div>
@@ -177,9 +177,10 @@ function loadPhoto(e,redraw){
  rd.onload=()=>{const im=new Image();im.onload=()=>{photoImg=im;photoName=f.name;
    if(redraw){render();}else{const a=document.getElementById('avatarPrev');if(a){a.innerHTML='';const t=document.createElement('img');t.src=im.src;t.style.cssText='width:100%;height:100%;object-fit:cover';a.appendChild(t);}}};
   im.src=rd.result;};
- rd.readAsDataURL(f); // stays in-browser in prototype; production uploads only with consent, for card/email
+ rd.readAsDataURL(f); // photo stays in-browser for the instant card; it is not uploaded with the claim
 }
-function claim(){
+const JOTFORM_ID='263573631882061';
+async function claim(){
  entry.phone=document.getElementById('ph').value.trim();entry.email=document.getElementById('em').value.trim();
  entry.business=document.getElementById('biz').checked;entry.sells=entry.business?document.getElementById('sell').value:null;
  entry.consentEmail=document.getElementById('cMail').checked;
@@ -189,20 +190,42 @@ function claim(){
  if(!entry.email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(entry.email)){err.textContent='Add a real email so your scorecard can reach you.';return;}
  if(!entry.consentEmail){err.textContent='Tick the email box and we send it.';return;}
  const r=derive();
- // PROTOTYPE: no live send. Production: POST entry + scorecard PNG (canvas.toDataURL) to form endpoint ->
- // business Gmail (streetsharkzprofessional@gmail.com) transactional send / JotForm autoresponder with image link. See spec file.
- document.getElementById('emailPreview').innerHTML=emailPreviewHTML(r);
- err.textContent='Opening your email to send your scorecard claim to the crew — hit send and you are in. Your card is above: download/share it now.';
- const body=encodeURIComponent('Pirate name: '+r.name+'\nBadge: '+r.badge.label+' Rank: '+r.rank+' Finesse: '+r.finesse.total+'/100\nPerfect job: '+r.jobTitle+'\nName: '+entry.name+' Phone: '+entry.phone+' Email: '+entry.email+'\nTown/ZIP: '+(entry.town||'')+' '+(entry.zip||'')+'\nBusiness: '+(entry.business?entry.sells:'no')+' Draw: '+entry.consentDraw+' Introductions: '+entry.consentMarketing);
- location.href='mailto:streetsharkzprofessional@gmail.com?subject='+encodeURIComponent('🏴‍☠️ '+r.name+' — my Sharked Up scorecard')+'&body='+body;
- document.getElementById('emailPreview').scrollIntoView({behavior:'smooth'});
+ const btn=document.querySelector('.card .cta[onclick="claim()"]');
+ if(btn){btn.disabled=true;btn.textContent='Sending your scorecard…';}
+ err.textContent='Sending your scorecard to the crew…';
+ const params=new URLSearchParams(location.search);
+ const source=params.get('source')||params.get('utm_source')||(document.referrer?new URL(document.referrer).hostname:'direct');
+ const data=new URLSearchParams({
+  formID:JOTFORM_ID,simple_spc:JOTFORM_ID,
+  q3_name:entry.name,q4_email:entry.email,'q5_phone[full]':entry.phone,
+  q6_pirateName:r.name,q7_badge:r.badge.label,q8_typeA8:r.rank,
+  q9_typeA9:String(r.finesse.total),q10_typeA10:r.finesse.label,
+  q11_typeA11:r.jobTitle,q12_typeA12:r.career,q13_typeA13:r.waters.join(', '),
+  q14_typeA14:r.destiny,q15_typeA15:entry.town||'',q16_typeA16:entry.zip||'',
+  q17_typeA17:entry.business?'yes':'no',q18_typeA18:entry.sells||'',
+  q19_typeA19:entry.consentEmail?'yes':'no',q20_typeA20:entry.consentDraw?'yes':'no',
+  q21_typeA21:entry.consentMarketing?'yes':'no',
+  q22_typeA22:answers[7]||r.top||'',q23_typeA23:answers[9]||'',q24_typeA24:answers[5]||'',
+  q25_typeA25:JSON.stringify({answers,answersIdx,style:answers[6]||'',finesseTraits:r.finesse.traits,finesseLoop:r.finesse.loop}),
+  q26_typeA26:source,q27_typeA27:'unknown'
+ });
+ try{
+  await fetch('https://submit.jotform.com/submit/'+JOTFORM_ID,{method:'POST',mode:'no-cors',credentials:'omit',keepalive:true,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:data.toString()});
+  document.getElementById('emailPreview').innerHTML=emailPreviewHTML(r);
+  err.textContent='Sent — check your inbox for your scorecard details, Pup Deck free, crew link and draw confirmation. Your card image is above: download/share it now.';
+  if(btn)btn.textContent='Scorecard sent 🏴‍☠️';
+  document.getElementById('emailPreview').scrollIntoView({behavior:'smooth'});
+ }catch(e){
+  err.textContent='That send did not go through. Check your connection and tap Send again — your card is still above.';
+  if(btn){btn.disabled=false;btn.textContent='Send my scorecard 📧';}
+ }
 }
 function emailPreviewHTML(r){
  return `<div class="emailBox"><div class="subj">From: Street Sharkz Professional &lt;streetsharkzprofessional@gmail.com&gt;<br>
  To: ${entry.email}<br>Subject: 🏴‍☠️ ${r.name} — your pirate scorecard is here</div>
  <h3>${entry.name.split(' ')[0]}, the crew has spoken.</h3>
  <p>You are <b>${r.name}</b> — Badge: <b>${r.badge.label}</b> (${r.badge.tag}). Rank: <b>${r.rank}</b>. Finesse Score: <b>${r.finesse.total}/100</b> (${r.finesse.label}). Perfect job: <b>${r.jobTitle}</b> (${r.career}).</p>
- <p>📎 Your scorecard image is attached (and shown above) — save it, share it, let your people see your rank.</p>
+ <p>🏴‍☠️ Your scorecard image is shown on the quiz page — download it there, share it, let your people see your rank.</p>
  <p>🎁 <b>Pup Deck free</b> with crew: join the Crew Deck, swim free in the app.<br>
  🏴‍☠️ Crew group chat: https://t.me/+kjlVlRxetfVlZDEx — drop your scorecard and say your pirate name.</p>
  <p>${entry.consentDraw?'🎟️ You are entered in the Founders bracelet (true founding spot) + 90 days premium free draw. Winner announced in the crew group. No purchase necessary.':'Want the Founders bracelet draw? Retake/claim with the draw box ticked.'}</p>
