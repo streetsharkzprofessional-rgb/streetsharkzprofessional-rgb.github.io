@@ -50,9 +50,9 @@
       '<img class="ssq-logo" src="assets/crm/ss-logo.jpg" alt="Street Sharkz Professional silver SS logo">' +
       '<p class="ssq-kicker">Joining the crew starts here</p>' +
       '<h2 class="ssq-title" id="ssq-title">Are you a shark?<br>Take the short quiz to see if your Sharked up.</h2>' +
-      '<p class="ssq-body">60 seconds about YOU &mdash; see if you\'re Sharked Up. Get your pirate name, rank, badge &amp; destiny job, mapped out off YOUR answers.</p>' +
-      '<img class="ssq-example" src="assets/captain-scorecard-example.png" alt="Example scorecard: Treasure Deucey the Captain, Pro Pirate badge, Finesse Score 85">' +
-      '<p class="ssq-example-cap">The Captain\'s card. Yours is made from YOUR answers.</p>' +
+      '<p class="ssq-body">Enter first for free gifts 🎁, then 60 seconds about YOU. Get your 🪎 WANTED ☠️ DEAD OR ALIVE ☠️ poster, pirate name, rank, badge, destiny job &amp; bounty off YOUR answers.</p>' +
+      '<img class="ssq-example" src="assets/captain-scorecard-example.png" alt="Example wanted poster: Treasure Deucey the Captain, Pro Pirate badge, Finesse Score 85, bounty $850,000">' +
+      '<p class="ssq-example-cap">The Captain\'s wanted poster — $850,000 bounty. Yours is made from YOUR answers.</p>' +
       '<a class="ssq-cta" href="pirate-quiz.html">Take the Sharked Up quiz</a>' +
       '<p class="ssq-sub">Pirate, Sharked Up, or Pro Pirate? No one crosses alone.</p>' +
       '</div>';
