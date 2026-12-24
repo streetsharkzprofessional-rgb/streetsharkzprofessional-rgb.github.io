@@ -195,9 +195,14 @@ async function claim(){
  err.textContent='Sending your scorecard to the crew…';
  const params=new URLSearchParams(location.search);
  const source=params.get('source')||params.get('utm_source')||(document.referrer?new URL(document.referrer).hostname:'direct');
+ const digits=entry.phone.replace(/\D/g,'').replace(/^1(\d{10})$/,'$1');
+ const phoneFormatted=digits.length===10?'('+digits.slice(0,3)+') '+digits.slice(3,6)+'-'+digits.slice(6):entry.phone;
  const data=new URLSearchParams({
-  formID:JOTFORM_ID,simple_spc:JOTFORM_ID,
-  q3_name:entry.name,q4_email:entry.email,'q5_phone[full]':entry.phone,
+  formID:JOTFORM_ID,simple_spc:JOTFORM_ID+'-'+JOTFORM_ID,website:'',
+  jsExecutionTracker:'build-date-1798120962376',buildDate:'1798120962376',
+  submitSource:'unknown',submitDate:'undefined',
+  uploadServerUrl:'https://upload.jotform.com/upload',eventObserver:'1',
+  q3_name:entry.name,q4_email:entry.email,'q5_phone[full]':phoneFormatted,
   q6_pirateName:r.name,q7_badge:r.badge.label,q8_typeA8:r.rank,
   q9_typeA9:String(r.finesse.total),q10_typeA10:r.finesse.label,
   q11_typeA11:r.jobTitle,q12_typeA12:r.career,q13_typeA13:r.waters.join(', '),
